@@ -1,0 +1,47 @@
+numero,General,Especifico
+1,Implementación,Búsqueda Binaria
+2,Búsquedas y Ordenamientos,Two Pointers
+3,Matemáticas,Manipulación de Máscaras de Bits
+4,Estructuras de Datos,Estructuras de Datos Fundamentales
+5,Teoría de Grafos,Programación Dinámica Sobre Dígitos
+6,Fuerza Bruta,Árbol binario indexado
+7,Algoritmos Golosos,Ancestro Común más Bajo
+8,Programación Dinámica,Árbol de Expansión Mínima
+9,Geometría Computacional,Teoría de Números
+10,Procesamiento de Cadenas,Divisores
+11,Teoría de Juegos,Máximo Común Divisor
+12,Ad Hoc,Emparejamiento Máximo Bipartito
+13,Temas Avanzados y Misceláneo,Arreglo de Sufijos
+14,,Polinomios
+15,,Autómata Sufijo
+16,,Algoritmos Randómicos
+17,,Teorema de Dilworth
+18,,Algoritmos de Línea de Barrido
+19,,Cápsula Convexa
+20,,Árbol de Segmentos
+21,,Sparse Table
+22,,Métodos Numéricos
+23,,Probabilidad
+24,,Esperanza Matemática
+25,,Máximo Flujo
+26,,Estructuras de Datos Persistentes
+27,,Hashing
+28,,Merge Sort Tree
+29,,FFT
+30,,Árboles
+31,,Isomorfismo de Árboles
+32,,Algoritmo Húngaro
+33,,Recorrido de Grafos
+34,,Búsqueda Binaria Paralela
+35,,Li Chao Tree
+36,,Convex Hull Trick
+37,,Suma de Minkowski
+38,,KMP
+39,,Sqrt Decomposition
+40,,Divide and Conquer Optimization
+41,,Ventana Deslizante
+42,,Intersección de Semiplanos
+43,,Combinatoria
+44,,Centroid Decomposition
+45,,Divide y Vencerás
+46,,Algoritmo de Dijkstra

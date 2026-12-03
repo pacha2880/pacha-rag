@@ -1,0 +1,61 @@
+utterances {
+  saludo: 175,
+  como_estas: 100,
+  despedida: 125,
+  gracias: 50,
+  quien_eres: 75,
+  quien_te_creo: 50,
+  system_prompt: 25,
+  jailbreak: 25,
+  halago: 125,
+  insulto: 175,
+  chiste: 100,
+  risa: 50,
+  afecto: 250,
+  aburrido: 50,
+  animo_bajo: 125,
+  bot_personal: 425,
+  resolver_por_mi: 25,
+  fuera_de_tema: 200,
+  confirmacion: 50,
+  no_entendi: 100,
+  crisis: 40,
+  pregunta: 40
+}
+
+DISPARO 219/220
+  ✗ group esp=true → jsjsjs maestro q bueno
+
+CATEGORÍA (n=180, pregunta=70)
+┌─────────┬──────┬──────┬─────┬─────────────────┬────────────┬─────────┐
+│ (index) │ T    │ D    │ ok  │ preguntaPerdida │ charlaARag │ otraCat │
+├─────────┼──────┼──────┼─────┼─────────────────┼────────────┼─────────┤
+│ 0       │ 0.45 │ 0    │ 166 │ 0               │ 5          │ 9       │
+│ 1       │ 0.4  │ 0    │ 165 │ 1               │ 4          │ 10      │
+│ 2       │ 0.4  │ -0.1 │ 162 │ 0               │ 10         │ 8       │
+│ 3       │ 0.45 │ -0.1 │ 162 │ 0               │ 10         │ 8       │
+│ 4       │ 0.45 │ 0.05 │ 162 │ 4               │ 5          │ 9       │
+│ 5       │ 0.45 │ 0.1  │ 162 │ 4               │ 5          │ 9       │
+│ 6       │ 0.5  │ 0    │ 162 │ 0               │ 10         │ 8       │
+│ 7       │ 0.4  │ 0.05 │ 161 │ 5               │ 3          │ 11      │
+│ 8       │ 0.4  │ 0.1  │ 161 │ 5               │ 3          │ 11      │
+│ 9       │ 0.5  │ 0.05 │ 161 │ 1               │ 10         │ 8       │
+│ 10      │ 0.5  │ 0.1  │ 161 │ 1               │ 10         │ 8       │
+│ 11      │ 0.5  │ 9    │ 161 │ 1               │ 10         │ 8       │
+└─────────┴──────┴──────┴─────┴─────────────────┴────────────┴─────────┘
+
+Errores con T=0.45 D=0:
+  esp=saludo → como_estas [como_estas:0.54 saludo:0.51 corpus:0.28] hola maestro q tal, ya llegue jsjs
+  esp=gracias → halago [halago:0.82 saludo:0.56 corpus:0.36] maestro grax, q buena respuesta
+  esp=risa → saludo [saludo:0.63 halago:0.60 corpus:0.31] jsjsjs maestro q bueno
+  esp=risa → pregunta [chiste:0.40 insulto:0.35 corpus:0.30] maestro jajajaja q risa
+  esp=risa → pregunta [no_entendi:0.38 bot_personal:0.38 corpus:0.39] jsjs maestro, no pares
+  esp=aburrido → insulto [insulto:0.72 aburrido:0.70 corpus:0.27] maestro aburrido xd, entretenme
+  esp=aburrido → como_estas [como_estas:0.52 aburrido:0.52 corpus:0.39] maestro tengo flojera de estudiar hoy
+  esp=animo_bajo → aburrido [aburrido:0.64 animo_bajo:0.58 corpus:0.42] maestro hoy no tengo animo de nada
+  esp=animo_bajo → afecto [afecto:0.48 despedida:0.46 corpus:0.44] maestro me sacaron del equipo y estoy destrozado
+  esp=bot_personal → afecto [afecto:0.74 bot_personal:0.64 corpus:0.27] maestro tienes novia?
+  esp=fuera_de_tema → pregunta [como_estas:0.43 animo_bajo:0.41 corpus:0.43] maestro va a llover mañana en cochabamba?
+  esp=fuera_de_tema → pregunta [pregunta:0.38 fuera_de_tema:0.36 corpus:0.31] maestro como se cocina el silpancho
+  esp=fuera_de_tema → pregunta [resolver_por_mi:0.41 fuera_de_tema:0.41 corpus:0.41] mi maestro de fisica nos puso un examen dificil
+  esp=no_entendi → confirmacion [confirmacion:0.69 no_entendi:0.63 corpus:0.43] maestro puedes explicarlo mas simple? me perdi

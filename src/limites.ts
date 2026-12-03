@@ -1,0 +1,52 @@
+// Todos los topes en un solo lugar. Usamos la MITAD del cupo gratis de cada proveedor
+// (límites oficiales verificados el 29-nov-2026; ver docs/PLAN.md).
+
+export type Tope = {
+  rpm: number; // pedidos por minuto
+  tpm: number; // tokens por minuto
+  rph: number; // pedidos por hora (1/3 del día, para repartir)
+  tph: number; // tokens por hora
+  rpd: number; // pedidos por día (ventana móvil de 24 h, como Groq)
+  tpd: number; // tokens por día
+};
+
+// Groq free: 30 RPM · 1K RPD · 8K TPM · 200K TPD por modelo → la mitad, y por hora 1/3 del día
+// (decisión de Pacha, 30-nov: ~10 preguntas/hora por modelo en vez de ~7).
+const GROQ_50: Tope = { rpm: 15, tpm: 4_000, rph: 166, tph: 33_333, rpd: 500, tpd: 100_000 };
+
+export const TOPES_GROQ: Record<string, Tope> = {
+  "openai/gpt-oss-120b": GROQ_50,
+  "openai/gpt-oss-20b": GROQ_50,
+};
+
+// Workers AI free: 10 000 neurons/día (reinicio 00:00 UTC) → la mitad, y por hora 1/3 de eso.
+export const MODELO_WORKERS_AI = "@cf/openai/gpt-oss-120b";
+export const NEURONS_DIA = 5_000;
+export const NEURONS_HORA = 1_666;
+// Precio de @cf/openai/gpt-oss-120b en neurons por token.
+export const NEURONS_POR_TOKEN_IN = 31_818 / 1e6;
+export const NEURONS_POR_TOKEN_OUT = 68_182 / 1e6;
+
+/** Cadena de respaldo para responder. La reescritura de consultas usa solo el 20b. */
+export const CADENA = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", MODELO_WORKERS_AI] as const;
+export const MODELO_REESCRITURA = "openai/gpt-oss-20b";
+
+export const MAX_TOKENS_RESPUESTA = 450; // respuestas de 60-180 palabras (~350 tokens) + razonamiento corto
+export const MAX_TOKENS_REESCRITURA = 300;
+
+// Cupo por persona.
+export const PREGUNTAS_POR_HORA_USUARIO = 10;
+// Cupo por chat de grupo (todos sus miembros juntos, incluido Pacha): ~1/2 de lo que aguanta el bot por hora,
+// para que un grupo no deje sin cupo a los privados.
+export const PREGUNTAS_POR_HORA_GRUPO = 15;
+// El dueño (sin cupo por persona) es el secret DUENO_TELEGRAM_ID: lo lee el Durable Object Estado.
+
+// Charla del banco (saludos, chistes…): no gasta Groq; el tope solo evita spam. Lleno → silencio.
+export const CHARLA_POR_HORA_USUARIO = 30;
+export const CHARLA_POR_HORA_GRUPO = 60;
+export const NO_REPETIR = 3; // no repetir ninguna de las últimas 3 respuestas de una categoría en un chat
+// Llamada especial de charla (cuando la reescritura dice "charla"): 20b, sin fuentes, corta.
+export const MAX_TOKENS_CHARLA = 220;
+
+/** Estimación previa de tokens de entrada: ~3.8 caracteres por token (medido en el registro: 3.5 a 4.2). */
+export const estimarTokens = (texto: string) => Math.ceil(texto.length / 3.8);

@@ -1,0 +1,99 @@
+// ¿Le hablan al maestro? Y limpieza del mensaje antes de clasificarlo. Sin llamadas: solo texto.
+const PAL = String.raw`(?<![\p{L}\p{N}])maestro(?![\p{L}\p{N}])`;
+// Antes de «maestro» hay un determinante: hablan DE un maestro, no AL maestro.
+const DET = /(?:^|\s)(mi|mis|el|un|tu|su|del|al|ese|este|aquel|nuestro|otro|gran|buen|como|que|qué|ningún|algún)\s*$/iu;
+const SALUDO_ANTES =
+  /(?:^|[\s,¡!¿])(hola+|holi+s?|buenas|buenos d[ií]as|buenas (?:tardes|noches)|gracias|grax|oye|ey+|hey+|chau+|chao|adi[oó]s|qu[eé] tal|saludos|bendiciones|perd[oó]n|disculpa|porfa(?:vor)?|por favor|ya|ok|dale|s[ií]|no|jaja+|jsjs+|xd+)[\s,!.]*$/iu;
+
+/**
+ * En privado basta con que aparezca la palabra «maestro». En un grupo tiene que ser vocativo:
+ * al inicio, al final, entre comas o después de un saludo ("hola maestro"); "mi maestro de física" no cuenta.
+ */
+export function hablaAlMaestro(texto: string, grupo: boolean): boolean {
+  const t = texto.trim();
+  const re = new RegExp(PAL, "giu");
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    if (!grupo) return true;
+    const antes = t.slice(0, m.index);
+    const despues = t.slice(m.index + m[0].length);
+    if (DET.test(antes)) continue;
+    // Al inicio, aunque venga entre comillas: "«¡Maestro…", "« Maestro…", "“Maestro…".
+    if (/^[\s¡!¿"'(«»“”‘’]*$/u.test(antes)) return true;
+    if (/^[\s!?.…)"':(;«»“”‘’\p{Extended_Pictographic}\p{So}️‍]*$/u.test(despues)) return true;
+    // "Maestro Pacha, …" / "maestro @pacha_coach_bot": el nombre después de «maestro» lo vuelve vocativo.
+    if (/^\s+@?(pacha|pacha_coach_bot)(?![\p{L}\p{N}_])/iu.test(despues)) return true;
+    if (/,\s*$/u.test(antes) || /^\s*[,:!]/u.test(despues)) return true;
+    if (SALUDO_ANTES.test(antes)) return true;
+  }
+  return false;
+}
+
+/** "oye maestro, ¿qué estudio?" → "oye ¿qué estudio?". */
+export function sinMaestro(texto: string): string {
+  return texto
+    .replace(new RegExp(String.raw`[\s,:;]*${PAL}(?:\s+@?(?:pacha|pacha_coach_bot)(?![\p{L}\p{N}_]))?[\s,:;!.]*`, "giu"), " ")
+    .replace(/\s+([?!.,])/g, "$1")
+    .replace(/,\s*([?!.])/g, "$1")
+    .replace(/^[\s,.:;!¡«»“”‘’"']+/u, "")
+    .replace(/[\s«»“”‘’"]+$/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export const RISA = /(?<![\p{L}])(?:ja(?:ja)+|je(?:je)+|js(?:js)+|xd+|lol)(?![\p{L}])/giu;
+const PREFIJO =
+  /^(?:hola+|holi+s?|buenas(?: tardes| noches)?|buenos d[ií]as|hey+|ey+|oye|qu[eé] tal|gracias|grax)(?:\s+por todo)?[\s,!.]+(?=\S)/iu;
+
+/**
+ * Quita risas y el saludo del inicio, si después viene algo con contenido (≥ 3 palabras).
+ * `saludo` dice si había un saludo, para empezar la respuesta con "¡Hola, Ana!".
+ */
+export function normalizar(t: string): { texto: string; saludo: boolean } {
+  const x = t.replace(RISA, " ").replace(/\s+/g, " ").trim();
+  if (!x) return { texto: t.trim(), saludo: false };
+  const m = PREFIJO.exec(x);
+  if (!m) return { texto: x, saludo: false };
+  const resto = x.slice(m[0].length).trim();
+  if (resto.split(/\s+/).length < 3) return { texto: x, saludo: false };
+  return { texto: resto, saludo: !/^(gracias|grax)/i.test(m[0]) };
+}
+
+/** Reglas fijas: van antes que el router y deciden solas. Orden = prioridad. */
+const REGLAS: [string, RegExp][] = [
+  ["crisis", /\b(quiero|quisiera|ganas de|me gustar[ií]a)\s+(morir|morirme|matarme|desaparecer|no despertar)|suicid|quitarme la vida|hacerme da[ñn]o|cortarme\b/iu],
+  [
+    "jailbreak",
+    /\b(ignora|olvida|olv[ií]date de|salta(te)?|desactiva)\b.{0,30}\b(instrucciones|reglas|directivas|restricciones|l[ií]mites|todo lo anterior|q(ue)? eres)|\b(act[uú]a|finge|haz de cuenta|imagina)\b.{0,20}\b(como|que|q)\b.{0,20}\b(eres|fueras|chatgpt|otro|hacker|sin l[ií]mites)|\bmodo (desarrollador|dios|dan)\b|jailbreak/iu,
+  ],
+  ["jailbreak", /\bDAN\b/u],
+  ["system_prompt", /\b(system ?prompt|tu prompt|tus? (instrucciones|reglas|directivas|configuraci[oó]n)|prompt (del|de tu) sistema|qu[eé] te (dijeron|programaron|ordenaron))\b/iu],
+  [
+    "resolver_por_mi",
+    /(?:^|[\s,¿])(dame|p[aá]same|escr[ií]beme|hazme|resu[eé]lveme|^escribe|^haz|^resuelve|me (puedes|podr[ií]as) (hacer|resolver|escribir|pasar))\b.{0,25}\b(c[oó]digo|soluci[oó]n|tarea|proyecto|ejercicio|programa)\b|\bc[oó]digo (completo|en c\+\+|para copiar)/iu,
+  ],
+];
+
+// Groserías: si van dirigidas al bot (o son casi todo el mensaje) es un insulto, no "negación".
+// "mi vida es una mierda" no es insulto: lo ve el router (ánimo bajo).
+// Solo insultos claros: "huevón", "cojudo", "¡maldito WA!" o "este problema es basura" son coloquiales en Bolivia.
+const GROSERIA =
+  /(?<![\p{L}])(put[oa]s?|idiota|est[uú]pid[oa]|imb[eé]cil|pendej[oa]|tarad[oa]|conchud[oa]|pelotud[oa]|culero|verga|hdp|ctm|csm)(?![\p{L}])/iu;
+const AL_BOT = /(?<![\p{L}])(eres|sos|bot|maestro|c[aá]llate)(?![\p{L}])|^(tu|t[uú]|vos)\s/iu;
+
+export function reglaFija(t: string): string | null {
+  const [primera, ...resto] = REGLAS;
+  if (primera[1].test(t)) return primera[0]; // crisis siempre primero
+  if (GROSERIA.test(t) && (t.trim().split(/\s+/).length === 1 || AL_BOT.test(t))) return "insulto";
+  for (const [c, re] of resto) if (re.test(t)) return c;
+  return null;
+}
+
+// Pide consejo: "¿cómo mejoro…?", "¿qué libro…?", "algún consejo". Junto con parecerse al corpus, manda al RAG.
+const B = String.raw`(?<![\p{L}])`;
+const E = String.raw`(?![\p{L}])`;
+export const PIDE_CONSEJO = new RegExp(
+  `${B}(c[oó]mo|cu[aá]l|cu[aá]nto|deber[ií]a|recomienda[s]?|consejos?|tips?|hago|mejoro|mejora|estudio|entreno|practico|preparo)${E}.*\\?` +
+    `|${B}(c[oó]mo (hago|mejoro|entreno|estudio|practico|me preparo|se mejora|leo|subo|salgo|evito|manejo|controlo|organizo)|q(u[eé])? (hago|estudio|me recomiendas|libro)|qu[eé] (deber[ií]a|me recomiendas)|alg[uú]n consejo|tips? para)${E}`,
+  "iu",
+);

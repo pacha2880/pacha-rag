@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env*
+*.log
+
+# Corpus que no se publica (derechos de terceros o datos de encuestados).
+# Copia privada en R2: pacha-rag-logs/privado/corpus/. Ver corpus/FUENTES.md.
+corpus/_originales/
+corpus/tesis/
+corpus/articulos/
+corpus/_trabajo/
+corpus/_chunks/
+corpus/datos/encuesta_practicas.csv
+corpus/fichas/hammack2020.md
+corpus/fichas/_piloto/hammack2020-contradiccion.md

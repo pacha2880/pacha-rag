@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pacha-rag",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // Estado compartido (dedupe de update_id y, desde el paso 6, el presupuesto de llamadas).
+  "durable_objects": { "bindings": [{ "name": "ESTADO", "class_name": "Estado" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Estado"] }],
+  // Workers AI: embeddings (qwen3-embedding-0.6b) y LLM de respaldo.
+  "ai": { "binding": "AI" },
+  // Búsqueda por significado. Metadata indexada: tipo, fuente.
+  "vectorize": [
+    { "binding": "VECTORIZE", "index_name": "pacha-rag" },
+    // Router de charla: ejemplos por categoría (charla/banco.json + dataset de Microsoft). Ids "<categoria>~<n>".
+    { "binding": "VECTORIZE_CHARLA", "index_name": "pacha-charla" }
+  ],
+  // Archivo histórico del registro de consultas: logs/<version>.jsonl (definitivo) y logs/<version>-parcial.jsonl.
+  "r2_buckets": [{ "binding": "LOGS", "bucket_name": "pacha-rag-logs" }],
+  // Lunes 06:00 UTC (02:00 en Bolivia): respaldo semanal de la versión en curso a R2.
+  "triggers": { "crons": ["0 6 * * 1"] },
+  // Chunks + FTS5 (búsqueda por palabras) + problemas LATAM + registro de consultas.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pacha-rag",
+      "database_id": "ad013362-d1a4-4588-a10f-75295dba25f6",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secrets (wrangler secret put): HUB_HMAC_SECRET (paso 1), GROQ_API_KEY (paso 2), ADMIN_TOKEN,
+  // DUENO_TELEGRAM_ID (user id de Telegram del dueño: sin cupo por persona)
+}
