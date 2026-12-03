@@ -18,6 +18,16 @@ describe("disparo: ¿le hablan al maestro?", () => {
       expect(hablaAlMaestro(t, true), t).toBe(false);
   });
 
+  it("grupo: «maestro» al final como muletilla entre personas no lo despierta (caso real, 3-dic)", () => {
+    expect(hablaAlMaestro("hum hay gente que hace eso con claude maestro", true)).toBe(false);
+    expect(hablaAlMaestro("y ellos son los mejores, maestro", true)).toBe(false);
+    // Pero sí si le pide algo o es corto.
+    for (const t of ["como salgo de un estancamiento en 1400 maestro?", "algun consejo para la sansi maestro", "gracias maestro", "buenas noches maestro"])
+      expect(hablaAlMaestro(t, true), t).toBe(true);
+    // En privado, cualquier «maestro» sigue valiendo.
+    expect(hablaAlMaestro("hum hay gente que hace eso con claude maestro", false)).toBe(true);
+  });
+
   it("grupo: entre comillas angulares o tipográficas y «Maestro Pacha» (casos reales, 3-dic)", () => {
     for (const t of [
       "«¡Maestro Pacha! ¿cómo entreno para la SanSi Cup?»",

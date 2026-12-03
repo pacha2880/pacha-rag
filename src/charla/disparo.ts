@@ -20,13 +20,23 @@ export function hablaAlMaestro(texto: string, grupo: boolean): boolean {
     if (DET.test(antes)) continue;
     // Al inicio, aunque venga entre comillas: "«¡Maestro…", "« Maestro…", "“Maestro…".
     if (/^[\s¡!¿"'(«»“”‘’]*$/u.test(antes)) return true;
-    if (/^[\s!?.…)"':(;«»“”‘’\p{Extended_Pictographic}\p{So}️‍]*$/u.test(despues)) return true;
+    // Al final ("… maestro"): en Bolivia «maestro» es muletilla entre amigos ("hay gente que hace eso con
+    // claude maestro"), así que solo cuenta si el mensaje le pide algo al bot o es corto ("gracias maestro").
+    if (/^[\s!?.…)"':(;«»“”‘’\p{Extended_Pictographic}\p{So}️‍]*$/u.test(despues)) {
+      if (dirigidoAlBot(t)) return true;
+      continue;
+    }
     // "Maestro Pacha, …" / "maestro @pacha_coach_bot": el nombre después de «maestro» lo vuelve vocativo.
     if (/^\s+@?(pacha|pacha_coach_bot)(?![\p{L}\p{N}_])/iu.test(despues)) return true;
     if (/,\s*$/u.test(antes) || /^\s*[,:!]/u.test(despues)) return true;
     if (SALUDO_ANTES.test(antes)) return true;
   }
   return false;
+}
+
+/** ¿El mensaje le pide algo al bot? Pregunta, pedido de consejo, o algo corto (saludo, gracias, risa). */
+export function dirigidoAlBot(t: string): boolean {
+  return /[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || t.trim().split(/\s+/).length <= 4;
 }
 
 /** "oye maestro, ¿qué estudio?" → "oye ¿qué estudio?". */

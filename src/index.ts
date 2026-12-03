@@ -2,10 +2,10 @@ import { firmaValida } from "./firma";
 import { manejarAdmin } from "./ingesta";
 import { buscar, reescribir, type Intercambio } from "./buscar";
 import { generar, SinCupo } from "./llm";
-import { armarMensajes, recortar } from "./responder";
+import { armarMensajes, esSinInfo, recortar } from "./responder";
 import { exportarParcialActual, guardarConsulta } from "./registro";
 import { elegir } from "./mensajes";
-import { hablaAlMaestro, normalizar, sinMaestro } from "./charla/disparo";
+import { hablaAlMaestro, normalizar, PIDE_CONSEJO, sinMaestro } from "./charla/disparo";
 import { clasificar, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
 import { conversar, limpiarCharla } from "./charla/conversar";
@@ -167,6 +167,7 @@ export async function preguntar(
     const r = await generar(env, mensajes, modelos ? { modelos } : {});
     registro.respuesta_cruda = r.texto;
     registro.intentos = r.intentos;
+    registro.sin_info = esSinInfo(r.texto);
     return { respuesta: recortar(r.texto), modelo: r.modelo, uso: r.uso, refs, error: null, registro };
   } catch (e) {
     if (!(e instanceof SinCupo)) throw e;
@@ -225,6 +226,21 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   }
   const pregunta = texto;
 
+  // En el grupo, ante la duda, silencio: si nada de la charla se parece, no hay pregunta ni pedido de consejo
+  // y no es un mensaje corto, seguramente es conversación entre personas (no se gasta Groq).
+  const guardarSilencio = (motivo: string, extra: Record<string, unknown> = {}) =>
+    ctx.waitUntil(
+      guardarConsulta(env, {
+        ...base, respuesta: null, modelo: "silencio", tokens_in: null, tokens_out: null,
+        latencia_ms: Date.now() - inicio, error: null,
+        registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, ...extra },
+      }).catch((x) => console.error("no se pudo guardar la consulta", x)),
+    );
+  if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !PIDE_CONSEJO.test(completo) && completo.split(/\s+/).length > 4) {
+    guardarSilencio("grupo sin pedido claro");
+    return null;
+  }
+
   const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);
   if (!permiso.ok) return permiso.motivo === "grupo" ? elegir.limiteGrupo(dentroDe(permiso.hastaMs)) : elegir.limitePersona(dentroDe(permiso.hastaMs));
 
@@ -244,6 +260,11 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
     throw e;
+  }
+  // En el grupo no se anuncia "no está en mis apuntes": si el RAG no tiene nada, mejor no decir nada.
+  if (grupo && r.registro.sin_info) {
+    guardarSilencio("grupo sin información", { reescritura: r.registro.reescritura, respuesta_cruda: r.registro.respuesta_cruda });
+    return null;
   }
   if (r.refs.length) await estado.guardarFuentes(msg.chat_id, r.refs);
   if (claveMemoria && !r.error && r.registro.ruta === "rag") await estado.recordar(claveMemoria, pregunta, r.respuesta);
