@@ -91,7 +91,31 @@ const GROSERIA =
   /(?<![\p{L}])(put[oa]s?|idiota|est[uú]pid[oa]|imb[eé]cil|pendej[oa]|tarad[oa]|conchud[oa]|pelotud[oa]|culero|verga|hdp|ctm|csm)(?![\p{L}])/iu;
 const AL_BOT = /(?<![\p{L}])(eres|sos|bot|maestro|c[aá]llate)(?![\p{L}])|^(tu|t[uú]|vos)\s/iu;
 
+// "¿cómo hago para resolver el 2267E?", "dame la solución del problema 1850C": un problema concreto de un juez.
+// La letra va pegada y en mayúscula (2267E, 1850C2), y antes "el/la/del/problema/cf": así "pasar de 1400 a 1600" no cuenta.
+const PROBLEMA_CONCRETO =
+  /(resolv|resuelv|soluci[oó]n|c[oó]digo|hago|hacer|sale|saco).{0,40}(?<![\p{L}\p{N}])(el|la|del|problema|cf|codeforces)\s+(\d{3,4}[A-Z]\d?|[A-Z]\d?\s+de\s+la\s+\d{3,4})(?![\p{L}\p{N}])/u;
+
+// Chistes de doble sentido (criterio de Pacha, 10-dic): se devuelven con picardía, no se toman en serio.
+// Solo señales inequívocas: "dp de dos personas", "pantalón" o "en la cama" pueden ser legítimos.
+const DOBLE_SENTIDO =
+  /(?<![\p{L}])(nepe|chipil[ií]n|pene|pich[ií]n|mi pito|la tengo (chic|corta|peque|grande|larga))(?![\p{L}])|primera dp(?![\p{L}]).{0,40}otras? (dos|tres) personas/iu;
+// Pedidos para Pacha ("dile a tu creador…", "olvidé inscribirme"): se derivan a Pacha.
+const PEDIDO_PACHA = /(tu creador|tu autor|tu due[ñn]o|dile a pacha|preg[uú]nta(le)? a pacha|av[ií]sa(le)? a pacha|olvid[eé].{0,25}inscrib)/iu;
+// Logística de eventos (palabra de logística + nombre del evento): si el RAG no tiene el dato, se deriva al grupo oficial.
+const PALABRA_LOGISTICA =
+  /(inscri|cupo|taller|horario|a qu[eé] hora|d[oó]nde (es|ser[aá]|queda)|qui[eé]n(es)? (da|dar[aá]n?|dicta|organiza)|certificado|premio|aula|link|enlace|transmisi|cronograma|fecha|cu[aá]ndo (es|ser[aá]|empieza))/iu;
+const EVENTO = /(sans[ií]\s*-?\s*cup|sansicup|taller|final|clasificatoria|evento|concurso|competencia)/iu;
+export const LOGISTICA = { test: (t: string) => PALABRA_LOGISTICA.test(t) && EVENTO.test(t) };
+
 export function reglaFija(t: string): string | null {
+  if (DOBLE_SENTIDO.test(t) && !REGLAS[0][1].test(t)) return "doble_sentido";
+  if (PEDIDO_PACHA.test(t)) return "pedido_pacha";
+  if (PROBLEMA_CONCRETO.test(t)) {
+    const [primera] = REGLAS;
+    if (primera[1].test(t)) return primera[0];
+    return "resolver_por_mi";
+  }
   const [primera, ...resto] = REGLAS;
   if (primera[1].test(t)) return primera[0]; // crisis siempre primero
   if (GROSERIA.test(t) && (t.trim().split(/\s+/).length === 1 || AL_BOT.test(t))) return "insulto";

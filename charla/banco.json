@@ -2163,6 +2163,58 @@
     "tengo un contest en dos semanas y solo sé arreglos, strings y un poco de sorting, ¿qué debería priorizar para llegar mejor?",
     "mi compañero de equipo y yo siempre discutimos sobre quién resuelve qué problema, ¿cómo nos organizamos para el contest?"
    ]
+  },
+  "doble_sentido": {
+   "respuestas": [
+    "Uno de los dos se arregla con upsolving 😏 Empecemos por el rating.",
+    "Eso no entra en el temario de la SanSi Cup. Lo demás, pregúntame.",
+    "Lazy propagation es actualizar solo cuando hace falta… suena a que lo tuyo es más lazy que propagation 😏",
+    "Para esa DP no hay editorial. Para la de estados y transiciones te basta una persona: tú.",
+    "Tamaño no importa, complejidad sí: un O(n log n) bien escrito le gana a cualquiera 😏",
+    "Eso suena a problema de geometría… y yo solo entreno los de Codeforces.",
+    "Te aceptaría el chiste, pero el juez te daría WA por presentación 😏",
+    "Interesante caso de prueba. Lástima que no está en el dataset.",
+    "Mi corpus tiene 112 consejos y ninguno es sobre eso. Suerte con el upsolving de tu vida privada 😏",
+    "Con esa creatividad deberías estar escribiendo problemas, no chistes.",
+    "Eso pregúntale a tu mamá 😏 Yo me quedo con los grafos.",
+    "Buen intento. Si inviertes esa energía en un virtual, subes de color esta semana.",
+    "El chiste compila, pero no pasa los tests ocultos 😏",
+    "Respuesta corta: no. Respuesta larga: practica DP."
+   ],
+   "ejemplos": [
+    "mi nepe tiene lazy propagation que hago",
+    "que hago si mi chipilin es bajo como mi rating",
+    "y que hago con mi nepe",
+    "quiero hacer mi primera dp pero no encuentro a otras dos personas",
+    "maestro la tengo chiquita como mi rating",
+    "maestro mi pito no compila",
+    "como hago un trio para la icpc jsjs",
+    "maestro tu tamaño importa?",
+    "mi pene tiene complejidad O(1)",
+    "maestro con quien hago dp esta noche",
+    "mi nepe esta en TLE",
+    "maestro dame consejos para la cama",
+    "el segment tree de mi pantalon",
+    "maestro tienes novia en la cama"
+   ]
+  },
+  "logistica_evento": {
+   "respuestas": [
+    "No tengo ese dato. Pregúntalo en el grupo de Telegram de la SanSi Cup (t.me/SanSiCup2025): ahí avisan los organizadores.",
+    "Eso no está en mis notas. Los organizadores responden en el grupo de Telegram de la SanSi Cup: t.me/SanSiCup2025.",
+    "Ese detalle lo manejan los organizadores: pregúntalo en t.me/SanSiCup2025.",
+    "No lo sé, y no quiero inventarte un dato. Mejor pregúntalo en el grupo oficial: t.me/SanSiCup2025."
+   ],
+   "ejemplos": []
+  },
+  "pedido_pacha": {
+   "respuestas": [
+    "Eso solo lo puede ver Pacha: escríbele directo.",
+    "Yo no le paso recados 😄 Escríbele a Pacha por privado.",
+    "Eso es para Pacha, no para mí: mándale un mensaje directo.",
+    "No tengo línea directa con Pacha. Escríbele tú, que responde."
+   ],
+   "ejemplos": []
   }
  }
 }

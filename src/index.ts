@@ -5,8 +5,8 @@ import { generar, SinCupo } from "./llm";
 import { armarMensajes, esSinInfo, recortar } from "./responder";
 import { exportarParcialActual, guardarConsulta } from "./registro";
 import { elegir } from "./mensajes";
-import { hablaAlMaestro, normalizar, PIDE_CONSEJO, sinMaestro } from "./charla/disparo";
-import { clasificar, top3, type Clasificacion } from "./charla/router";
+import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, sinMaestro } from "./charla/disparo";
+import { clasificar, CORPUS_NO_CHARLA, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
 import { conversar, limpiarCharla } from "./charla/conversar";
 export { Estado } from "./estado";
@@ -20,6 +20,7 @@ export interface Env {
   LOGS: R2Bucket;
   HUB_HMAC_SECRET: string;
   GROQ_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
   ADMIN_TOKEN?: string;
   /** Telegram user id del dueño, sin cupo por persona (secret). */
   DUENO_TELEGRAM_ID?: string;
@@ -138,9 +139,11 @@ export async function preguntar(
   nombre: string | null = null,
   modelos?: readonly string[], // solo /admin/preguntar (evaluaciones): p. ej. 120b de Groq y luego el de Workers AI
   previo: Intercambio | null = null, // último intercambio (30 min) para entender preguntas de seguimiento
+  corpus = 0, // parecido del mensaje con el corpus (router): alto = es tema del bot aunque suene a charla
 ): Promise<Resultado> {
   const consultas = await reescribir(env, pregunta, previo);
-  if (consultas.intencion === "charla") {
+  // Si el mensaje se parece mucho al corpus ("dime todo sobre Willmar Pimentel"), no es charla aunque lo parezca.
+  if (consultas.intencion === "charla" && corpus < CORPUS_NO_CHARLA) {
     const registro: Record<string, unknown> = { ruta: "charla-llm", reescritura: consultas };
     try {
       const r = await conversar(env, pregunta, nombre);
@@ -236,7 +239,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
         registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, ...extra },
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
-  if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !PIDE_CONSEJO.test(completo) && completo.split(/\s+/).length > 4) {
+  if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !PIDE_CONSEJO.test(completo) && !LOGISTICA.test(completo) && completo.split(/\s+/).length > 4) {
     guardarSilencio("grupo sin pedido claro");
     return null;
   }
@@ -250,7 +253,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
 
   let r: Resultado;
   try {
-    r = await preguntar(env, pregunta, nombre, undefined, previo);
+    r = await preguntar(env, pregunta, nombre, undefined, previo, c.corpus ?? 0);
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     ctx.waitUntil(
@@ -260,6 +263,13 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
     throw e;
+  }
+  // Logística que el corpus no tiene ("¿quiénes dan el taller?"): se deriva al grupo oficial en vez de callar.
+  if (r.registro.sin_info && LOGISTICA.test(completo)) {
+    const rs = BANCO.logistica_evento.respuestas;
+    r.respuesta = rs[Math.floor(Math.random() * rs.length)];
+    r.registro.sin_info = false;
+    r.registro.derivado = "logistica_evento";
   }
   // En el grupo no se anuncia "no está en mis apuntes": si el RAG no tiene nada, mejor no decir nada.
   if (grupo && r.registro.sin_info) {

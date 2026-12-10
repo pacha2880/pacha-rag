@@ -82,6 +82,42 @@ export async function manejarAdmin(request: Request, env: Env, ruta: string): Pr
     return Response.json(out);
   }
 
+  // Medición de modelos con FUENTES congeladas (scripts/medir-modelos.mjs): primero se arman los mensajes una vez,
+  // después cada variante genera con los mismos mensajes. Usa el limitador como todo lo demás; no se registra.
+  if (ruta === "/admin/armar" && request.method === "POST") {
+    const { tipo, texto, ejemplos } = (await request.json()) as { tipo: "rag" | "charla" | "doble"; texto: string; ejemplos?: string[] };
+    if (tipo === "charla") return Response.json({ mensajes: (await import("./charla/conversar")).mensajesCharla(texto) });
+    if (tipo === "doble") {
+      const { BANCO } = await import("./charla/banco");
+      return Response.json({ mensajes: (await import("./charla/conversar")).mensajesDobleSentido(texto, ejemplos ?? BANCO.doble_sentido.respuestas.slice(0, 6)) });
+    }
+    const { reescribir, buscar } = await import("./buscar");
+    const { armarMensajes } = await import("./responder");
+    const consultas = await reescribir(env, texto);
+    const { resultados } = await buscar(env, texto, 5, consultas);
+    return Response.json({ mensajes: armarMensajes(texto, resultados), reescritura: consultas, fuentes: resultados.map((r) => r.ref) });
+  }
+  if (ruta === "/admin/generar" && request.method === "POST") {
+    const { mensajes, modelos, max_tokens, claude, tipo } = (await request.json()) as {
+      mensajes: import("./llm").Mensaje[];
+      modelos: string[];
+      max_tokens?: number;
+      claude?: import("./llm").OpcionesClaude;
+      tipo?: "rag" | "charla" | "doble";
+    };
+    const { generar } = await import("./llm");
+    const { recortar, esSinInfo } = await import("./responder");
+    const { limpiarCharla } = await import("./charla/conversar");
+    const t0 = Date.now();
+    try {
+      const r = await generar(env, mensajes, { modelos, max_tokens, claude });
+      const respuesta = tipo === "rag" ? recortar(r.texto) : limpiarCharla(r.texto);
+      return Response.json({ respuesta, cruda: r.texto, sin_info: esSinInfo(r.texto), modelo: r.modelo, uso: r.uso, intentos: r.intentos, ms: Date.now() - t0 });
+    } catch (e) {
+      return Response.json({ error: e instanceof Error ? e.message : String(e), intentos: (e as { intentos?: unknown }).intentos, ms: Date.now() - t0 });
+    }
+  }
+
   if (ruta === "/admin/cupo" && request.method === "GET") {
     return Response.json(await env.ESTADO.get(env.ESTADO.idFromName("global")).cupo());
   }

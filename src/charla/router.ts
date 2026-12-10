@@ -8,6 +8,7 @@ import { PIDE_CONSEJO, RISA, reglaFija } from "./disparo";
 export const UMBRAL = 0.45; // por debajo, ninguna categoría de charla gana: va al RAG
 export const MARGEN_CORPUS = 0; // si el corpus se parece más que la mejor charla (+ margen), va al RAG
 export const CORPUS_CONSEJO = 0.45; // pide consejo y se parece al corpus → RAG
+export const CORPUS_NO_CHARLA = 0.5; // si el mensaje se parece así al corpus, la reescritura no lo manda a charla (#103)
 export const MARGEN_PREGUNTA = 0.03; // si «pregunta» queda a menos de esto de la mejor charla, gana pregunta (el RAG igual detecta charla)
 const TOP_POR_CATEGORIA = 3;
 const TOPK = 100;

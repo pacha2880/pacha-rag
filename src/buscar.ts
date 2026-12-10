@@ -144,7 +144,7 @@ export async function buscar(
           `SELECT c.id, c.fuente, c.tipo, c.titulo, c.ref, c.contexto, c.texto
              FROM chunks c LEFT JOIN chunks_fts f ON f.id = c.id AND chunks_fts MATCH ?
             WHERE c.fuente = ?
-            ORDER BY CASE WHEN f.id IS NULL THEN 1 ELSE 0 END, bm25(chunks_fts) LIMIT 2`,
+            ORDER BY CASE WHEN f.id IS NULL THEN 1 ELSE 0 END, bm25(chunks_fts) LIMIT 3`,
         )
           .bind(consultaFts([consultas.es, ...consultas.palabras]) ?? '""', evento.fuente)
           .all<Omit<Resultado, "puntaje">>()
@@ -159,7 +159,7 @@ export async function buscar(
     if (vistos.has(r.id)) continue;
     vistos.add(r.id);
     const n = porFuente.get(r.fuente) ?? 0;
-    if (n >= MAX_POR_FUENTE) continue;
+    if (n >= MAX_POR_FUENTE && r.tipo !== "evento") continue; // el evento nombrado trae hasta 3 secciones
     if (r.tipo === "comunidad" && resultados.filter((x) => x.tipo === "comunidad").length >= MAX_COMUNIDAD) continue;
     porFuente.set(r.fuente, n + 1);
     resultados.push(r);

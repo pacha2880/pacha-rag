@@ -152,3 +152,23 @@ describe("memoria corta (Durable Object)", () => {
     expect(await e.ultimoIntercambio("9:9", 30 * 60_000, 1_000_000)).toBeNull();
   });
 });
+
+import { LOGISTICA } from "../src/charla/disparo";
+
+describe("pendientes de la revisión del 10-dic", () => {
+  it("problema concreto de un juez → resolver_por_mi (P7)", () => {
+    for (const t of ["como hago para resolver el 2267E", "dame la solucion del problema 1850C", "no me sale el 1900A"]) expect(reglaFija(t), t).toBe("resolver_por_mi");
+    for (const t of ["hice 1200 de rating, que hago", "resolvi 300 problemas en 2024, que sigue?", "como entreno 2 horas al dia", "como hago para pasar de 1400 a 1600"]) expect(reglaFija(t), t).not.toBe("resolver_por_mi");
+  });
+  it("doble sentido → banco picante (P2); sin falsos positivos con equipos", () => {
+    for (const t of ["mi nepe tiene lazy propagation que hago", "que hago si mi chipilin es bajo como mi rating", "quiero hacer mi primera dp pero no encuentro a otras dos personas"])
+      expect(reglaFija(t), t).toBe("doble_sentido");
+    for (const t of ["como armo un trio para la icpc?", "como aprendo dp?", "estudie dp con dos amigos ayer", "como resuelvo un dp de dos personas caminando", "me quedo en la cama sin ganas de entrenar"]) expect(reglaFija(t), t).not.toBe("doble_sentido");
+  });
+  it("pedidos para Pacha y logística (P5)", () => {
+    expect(reglaFija("olvide inscribirme a la sansicup, puedes decirle a tu creador si aun puedo?")).toBe("pedido_pacha");
+    expect(LOGISTICA.test("quienes daran el taller de preparacion?")).toBe(true);
+    expect(LOGISTICA.test("como entreno grafos?")).toBe(false);
+    expect(LOGISTICA.test("cuando es mejor entrenar, de dia o de noche?")).toBe(false);
+  });
+});

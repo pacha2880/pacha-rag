@@ -15,3 +15,6 @@ corpus/_chunks/
 corpus/datos/encuesta_practicas.csv
 corpus/fichas/hammack2020.md
 corpus/fichas/_piloto/hammack2020-contradiccion.md
+
+# Revisiones de logs reales (mensajes de personas): solo local
+revisiones/

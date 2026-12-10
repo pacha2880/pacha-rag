@@ -1,5 +1,6 @@
 // Llamadas a LLM con presupuesto: cada llamada reserva cupo en el Durable Object, se ajusta con el uso real
 // y, si el modelo no tiene cupo o falla, pasa al siguiente de la cadena (Groq 120b → Groq 20b → Workers AI).
+import Anthropic from "@anthropic-ai/sdk";
 import type { Env } from "./index";
 import {
   CADENA,
@@ -56,6 +57,52 @@ async function llamarGroq(env: Env, modelo: string, mensajes: Mensaje[], max_tok
   return { texto: j.choices[0]?.message?.content ?? "", uso: j.usage };
 }
 
+/** Cómo se llama a Claude: sin razonamiento y con esfuerzo bajo por defecto (veredicto del debate, 10-dic). */
+export type OpcionesClaude = { thinking?: "disabled" | "adaptive"; effort?: "low" | "medium" | "high" };
+
+class SinTerminar extends Error {
+  constructor(
+    public motivo: string,
+    public uso?: Uso,
+  ) {
+    super(motivo);
+  }
+}
+
+async function llamarAnthropic(env: Env, modelo: string, mensajes: Mensaje[], max_tokens: number, o: OpcionesClaude = {}) {
+  if (!env.ANTHROPIC_API_KEY) throw new Error("falta ANTHROPIC_API_KEY");
+  // Sin reintentos del SDK: si falla, la cadena pasa al siguiente modelo.
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 12_000 });
+  const system = mensajes.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
+  const resto = mensajes.filter((m) => m.role !== "system").map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+  try {
+    const r = await client.messages.create({
+      model: modelo,
+      max_tokens,
+      ...(system ? { system } : {}),
+      messages: resto,
+      thinking: o.thinking === "adaptive" ? { type: "adaptive" } : { type: "disabled" },
+      output_config: { effort: o.effort ?? "low" },
+    });
+    const uso: Uso = {
+      prompt_tokens: r.usage.input_tokens,
+      completion_tokens: r.usage.output_tokens,
+      total_tokens: r.usage.input_tokens + r.usage.output_tokens,
+    };
+    const texto = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    // Cortada por max_tokens o rechazada: no sirve, pero se cobró → se ajusta el cupo y se pasa al siguiente.
+    if (r.stop_reason === "max_tokens" || r.stop_reason === "refusal") throw new SinTerminar(`stop_reason ${r.stop_reason}`, uso);
+    return { texto, uso, stop_reason: r.stop_reason };
+  } catch (e) {
+    if (e instanceof Anthropic.RateLimitError) {
+      const ra = Number(e.headers?.get?.("retry-after"));
+      throw new Error429(Number.isFinite(ra) && ra > 0 ? ra : null);
+    }
+    if (e instanceof Anthropic.APIError && e.status === 529) throw new Error429(30); // sobrecargado: pausa corta
+    throw e;
+  }
+}
+
 async function llamarWorkersAI(env: Env, mensajes: Mensaje[], max_tokens: number) {
   const r = (await env.AI.run(MODELO_WORKERS_AI as never, {
     input: mensajes,
@@ -81,7 +128,7 @@ async function llamarWorkersAI(env: Env, mensajes: Mensaje[], max_tokens: number
 export async function generar(
   env: Env,
   mensajes: Mensaje[],
-  opts: { modelos?: readonly string[]; max_tokens?: number; json?: boolean } = {},
+  opts: { modelos?: readonly string[]; max_tokens?: number; json?: boolean; claude?: OpcionesClaude } = {},
 ): Promise<RespuestaLLM> {
   const modelos = opts.modelos ?? CADENA;
   const max_tokens = opts.max_tokens ?? MAX_TOKENS_RESPUESTA;
@@ -92,6 +139,11 @@ export async function generar(
 
   for (const modelo of modelos) {
     const esWAI = modelo === MODELO_WORKERS_AI;
+    const esClaude = modelo.startsWith("claude-");
+    if (esClaude && !env.ANTHROPIC_API_KEY) {
+      intentos.push({ modelo, resultado: "sin ANTHROPIC_API_KEY" });
+      continue;
+    }
     const neurons = esWAI ? entrada * NEURONS_POR_TOKEN_IN + max_tokens * NEURONS_POR_TOKEN_OUT : 0;
     const reserva = await est.reservar(modelo, entrada + max_tokens, neurons);
     if (!reserva.ok) {
@@ -100,7 +152,11 @@ export async function generar(
       continue;
     }
     try {
-      const r = esWAI ? await llamarWorkersAI(env, mensajes, max_tokens) : await llamarGroq(env, modelo, mensajes, max_tokens, !!opts.json);
+      const r = esWAI
+        ? await llamarWorkersAI(env, mensajes, max_tokens)
+        : esClaude
+          ? await llamarAnthropic(env, modelo, mensajes, max_tokens, opts.claude)
+          : await llamarGroq(env, modelo, mensajes, max_tokens, !!opts.json);
       if (!r.texto.trim()) throw new Error("respuesta vacía");
       if (r.uso) {
         const n = esWAI ? r.uso.prompt_tokens * NEURONS_POR_TOKEN_IN + r.uso.completion_tokens * NEURONS_POR_TOKEN_OUT : 0;
@@ -116,8 +172,14 @@ export async function generar(
         await est.pausar(modelo, hasta);
         hastaMs = Math.min(hastaMs, hasta);
         intentos.push({ modelo, resultado: `429, pausado ${e.retryAfterSeg ?? 60} s` });
+      } else if (e instanceof SinTerminar) {
+        // Claude cortó (max_tokens) o rechazó: se cobró, se ajusta el cupo y se prueba el siguiente.
+        if (e.uso) await est.ajustar(reserva.id, e.uso.total_tokens, 0);
+        intentos.push({ modelo, resultado: e.motivo });
       } else {
-        // Error de red o del proveedor: la estimación queda reservada (pudo haber consumido) y seguimos.
+        // Anthropic rechazó el pedido con un 4xx (p. ej. un parámetro inválido): no consumió, se libera la reserva.
+        // Cualquier otro error (red, 5xx) deja la estimación reservada (pudo haber consumido) y seguimos.
+        if (e instanceof Anthropic.APIError && typeof e.status === "number" && e.status >= 400 && e.status < 500) await est.cancelar(reserva.id);
         intentos.push({ modelo, resultado: `error: ${e instanceof Error ? e.message : String(e)}` });
       }
     }
