@@ -22,7 +22,9 @@ export const MODELO_HAIKU = "claude-haiku-5-5";
 export const TOPES_GROQ: Record<string, Tope> = {
   "openai/gpt-oss-120b": GROQ_50,
   "openai/gpt-oss-20b": GROQ_50,
-  [MODELO_HAIKU]: GROQ_50,
+  // Mismos topes por hora y por día que Groq (el gasto máximo no cambia); el de minuto es más alto para que
+  // entren varias preguntas seguidas (con 4K por minuto solo entraba una respuesta del RAG por minuto).
+  [MODELO_HAIKU]: { ...GROQ_50, rpm: 30, tpm: 20_000 },
 };
 
 // Workers AI free: 10 000 neurons/día (reinicio 00:00 UTC) → la mitad, y por hora 1/3 de eso.
@@ -34,10 +36,11 @@ export const NEURONS_POR_TOKEN_IN = 31_818 / 1e6;
 export const NEURONS_POR_TOKEN_OUT = 68_182 / 1e6;
 
 /** Cadena de respaldo para responder. La reescritura de consultas usa solo el 20b. */
-export const CADENA = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", MODELO_WORKERS_AI] as const;
+// Medición del 16-dic (juez a ciegas, fuentes congeladas): Haiku sin razonar le gana al 120b 25-4 y a la charla del 20b 7-1.
+export const CADENA = [MODELO_HAIKU, "openai/gpt-oss-120b", "openai/gpt-oss-20b", MODELO_WORKERS_AI] as const;
 export const MODELO_REESCRITURA = "openai/gpt-oss-20b";
-/** Charla abierta (cuando el banco no alcanza). Si Haiku gana la medición: [MODELO_HAIKU, MODELO_REESCRITURA]. */
-export const MODELOS_CHARLA: readonly string[] = [MODELO_REESCRITURA];
+/** Charla abierta (cuando el banco no alcanza): Haiku y, si no hay cupo, el 20b. */
+export const MODELOS_CHARLA: readonly string[] = [MODELO_HAIKU, MODELO_REESCRITURA];
 
 export const MAX_TOKENS_RESPUESTA = 450; // respuestas de 60-180 palabras (~350 tokens) + razonamiento corto
 export const MAX_TOKENS_REESCRITURA = 300;

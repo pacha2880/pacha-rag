@@ -141,7 +141,7 @@ export async function generar(
     const esWAI = modelo === MODELO_WORKERS_AI;
     const esClaude = modelo.startsWith("claude-");
     if (esClaude && !env.ANTHROPIC_API_KEY) {
-      intentos.push({ modelo, resultado: "sin ANTHROPIC_API_KEY" });
+      // Sin key (tests, entorno local): Claude no participa y la cadena sigue como antes.
       continue;
     }
     const neurons = esWAI ? entrada * NEURONS_POR_TOKEN_IN + max_tokens * NEURONS_POR_TOKEN_OUT : 0;

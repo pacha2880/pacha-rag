@@ -18,7 +18,7 @@ function envFalso(ai = vi.fn(async () => ({ response: "respuesta de Workers AI" 
   const real = (env as unknown as Env).ESTADO;
   const propio = `llm-${n++}`;
   const ESTADO = { get: real.get.bind(real), idFromName: () => real.idFromName(propio) } as unknown as Env["ESTADO"];
-  return { ...(env as unknown as Env), GROQ_API_KEY: "test", AI: { run: ai } as unknown as Ai, ESTADO };
+  return { ...(env as unknown as Env), GROQ_API_KEY: "test", ANTHROPIC_API_KEY: undefined, AI: { run: ai } as unknown as Ai, ESTADO };
 }
 
 afterEach(() => vi.restoreAllMocks());
