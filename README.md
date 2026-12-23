@@ -30,6 +30,12 @@ El hub se lo pasa al dueño del comando como si la persona lo hubiera escrito; `
 
 `node scripts/evaluar-listas.mjs` mide con Haiku real (alrededor de un centavo de dólar por corrida, lee `ANTHROPIC_API_KEY` de `.dev.vars`) que las preguntas de entrenamiento no usen la herramienta y que los pedidos de `eval/listas.jsonl` den el comando exacto.
 
+## Deploy
+
+Un push a `main` corre tipos y tests y, si pasan, aplica las migraciones de D1 y despliega (`.github/workflows/deploy.yml`; un cambio solo en `.md` no despliega). Para repetirlo sin un commit: `gh workflow run deploy.yml`.
+
+El repo necesita dos secretos de GitHub: `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN` (permisos: Workers Scripts y D1 para editar; Workers R2, Vectorize y Account Settings para leer). Los secretos del bot no van ahí: viven en Cloudflare (`npx wrangler secret put …`).
+
 ## Licencia
 
 El código es MIT ([`LICENSE`](LICENSE)). El corpus no: cada obra conserva la licencia de su fuente y sus derechos son de sus autores; las fichas de `carvajal2016` son CC BY-NC-SA 4.0. Detalle en [`corpus/FUENTES.md`](corpus/FUENTES.md).
@@ -45,6 +51,6 @@ The base for this project came from:
 
 Claude assisted with architecture proposals, planning, code, tests, database design, deployment, documentation, message templates and diagrams. I defined the specifications, made the design decisions (including architecture, tone of the messages, schedules and providers), tested the bot in Telegram and reviewed the message phrases. I did not review all of the code line by line; its correctness relies mainly on automated tests, which were also written with AI assistance, and on my testing of the bot's behavior.
 
-The bot itself also uses AI at runtime: open-weight models served by Groq and Cloudflare Workers AI write daily messages and answers, which are not reviewed by a person before being sent. They can be wrong.
+The bot itself also uses AI at runtime: Claude Haiku 5.5 (Anthropic) and open-weight models served by Groq and Cloudflare Workers AI write daily messages and answers, which are not reviewed by a person before being sent. They can be wrong.
 
 While AI assistance was instrumental, I maintain full responsibility for this project, its behavior and how it treats the people who use it. This disclosure is made in the spirit of transparency.
