@@ -1,6 +1,6 @@
 # Registro de consultas (D1 + R2, versionado)
 
-Cada pregunta respondida en Telegram queda guardada. El objetivo es mejorar el bot y volver a correr preguntas viejas contra versiones nuevas (paso 7). `/start` avisa a los usuarios que esto pasa. Las pruebas con `/admin/preguntar` **no** se guardan.
+Cada pregunta respondida en Telegram queda guardada. El objetivo es mejorar el bot y volver a correr preguntas viejas contra versiones nuevas (paso 7). `/ayuda` avisa a los usuarios que esto pasa. Las pruebas con `/admin/preguntar` **no** se guardan.
 
 ## Dónde vive
 
@@ -27,11 +27,13 @@ Si en una versión nueva cambia lo que se guarda en `registro`, solo cambia el J
 
 ## Cerrar una versión
 
-1. `node scripts/exportar.mjs --version v1 --final` deja `logs/v1.jsonl` definitivo en R2.
-2. Subir `BOT` a `"v2"` en `src/version.ts` (y `PROMPT`/`CHUNKING` si corresponde).
+`<actual>` es el valor de `BOT` en `src/version.ts`.
+
+1. `node scripts/exportar.mjs --version <actual> --final` deja `logs/<actual>.jsonl` definitivo en R2.
+2. Subir `BOT` a la siguiente versión en `src/version.ts` (y `PROMPT`/`CHUNKING` si corresponde).
 3. `npm run deploy`.
 
-Respaldo manual en cualquier momento: `node scripts/exportar.mjs --version v1` (sin `--final`).
+Respaldo manual en cualquier momento: `node scripts/exportar.mjs --version <actual>` (sin `--final`).
 
 ## Consultas útiles
 

@@ -1,5 +1,7 @@
 # Plan: probar Claude Haiku 5.5 en lugar de Groq (10-dic-2026)
 
+Estado: **hecho el 16-dic-2026**, Haiku está en producción (ver «Resultado»). Los pasos quedan como registro.
+
 **Objetivo:** ver si `claude-haiku-5-5` responde mejor que el gpt-oss de Groq. Se mantiene nuestro limitador de cupo para gastar poco.
 
 ## Costo con nuestros topes

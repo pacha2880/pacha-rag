@@ -9,6 +9,8 @@ import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, sinMaestro } from 
 import { clasificar, CORPUS_NO_CHARLA, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
 import { conversar, limpiarCharla } from "./charla/conversar";
+import { pedirLista, puedeSerLista, RESPALDO_LISTA, type PedidoLista } from "./listas";
+import { MODELO_HAIKU } from "./limites";
 export { Estado } from "./estado";
 
 export interface Env {
@@ -45,7 +47,9 @@ export type Entrante = {
 export const esGrupo = (msg: Pick<Entrante, "chat_tipo" | "chat_id">) =>
   msg.chat_tipo ? msg.chat_tipo !== "private" : msg.chat_id < 0;
 
-const responder = (texto: string | null) => Response.json(texto ? { texto } : {});
+/** Con `comando`, el hub se lo pasa a su dueño (pacha-coach) como si la persona lo hubiera escrito; `texto` es el respaldo. */
+type Contestacion = string | { comando: string; texto: string } | null;
+const responder = (r: Contestacion) => Response.json(typeof r === "string" ? (r ? { texto: r } : {}) : (r ?? {}));
 const estadoDe = (env: Env) => env.ESTADO.get(env.ESTADO.idFromName("global"));
 
 /**
@@ -111,6 +115,7 @@ Llámame «maestro» en tu mensaje. Ejemplos:
 • maestro, ¿cómo entreno para la SanSi Cup?
 • maestro, llevo meses estancado, ¿qué hago?
 • maestro, ¿qué debería estudiar después de DP básica?
+• maestro, dame uno al azar de 1700 (de tu lista, si entrenas con Pacha)
 
 /fuentes muestra de dónde saqué mi última respuesta.
 
@@ -118,6 +123,7 @@ Aviso: guardo las preguntas y mis respuestas para mejorar el bot.`;
 
 export const AYUDA_GRUPO = `🤖 Coach de entrenamiento: llámame «maestro» en tu mensaje.
 Ej.: maestro, ¿qué estudio después de DP básica?
+De las listas: maestro, ¿qué le toca a cada uno?
 /fuentes: de dónde saqué la última respuesta. Guardo las preguntas para mejorar el bot.`;
 
 export type Resultado = {
@@ -185,7 +191,10 @@ export async function preguntar(
   }
 }
 
-async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promise<string | null> {
+const avisoLimite = (p: { motivo: "persona" | "grupo"; hastaMs: number }) =>
+  p.motivo === "grupo" ? elegir.limiteGrupo(dentroDe(p.hastaMs)) : elegir.limitePersona(dentroDe(p.hastaMs));
+
+async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promise<Contestacion> {
   const t = (msg.texto ?? "").replace(/@pacha_coach_bot\b/gi, "").trim();
   if (!t) return null;
   const estado = estadoDe(env);
@@ -211,6 +220,24 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   const inicio = Date.now();
   const base = { chat_id: msg.chat_id, user_id: userId, username: msg.from?.username ?? null, pregunta: completo || t };
 
+  // «Maestro, dame el siguiente»: pedido sobre las listas. Va antes de clasificar porque el router de charla (o el
+  // silencio del grupo) se lo quedaría. Si Haiku no elige la herramienta, el mensaje sigue como siempre.
+  let lista: PedidoLista | undefined;
+  if (puedeSerLista(completo, texto)) {
+    lista = await pedirLista(env, texto);
+    if (lista.comando) {
+      const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);
+      if (!permiso.ok) return avisoLimite(permiso);
+      ctx.waitUntil(
+        guardarConsulta(env, {
+          ...base, respuesta: lista.comando, modelo: MODELO_HAIKU, tokens_in: lista.tokens_in, tokens_out: lista.tokens_out,
+          latencia_ms: Date.now() - inicio, error: null, registro: { ruta: "lista", lista },
+        }).catch((x) => console.error("no se pudo guardar la consulta", x)),
+      );
+      return { comando: lista.comando, texto: RESPALDO_LISTA };
+    }
+  }
+
   // Charla (saludos, chistes, «dame tu prompt»…): respuesta del banco, sin Groq.
   const c: Clasificacion = await clasificar(env, completo, texto);
   if (c.categoria !== "pregunta" && BANCO[c.categoria]) {
@@ -222,7 +249,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
       guardarConsulta(env, {
         ...base, respuesta, modelo: `banco:${c.categoria}`, tokens_in: null, tokens_out: null,
         latencia_ms: Date.now() - inicio, error: null,
-        registro: { ruta: "banco", categoria: c.categoria, por: c.por, idx, puntajes: top3(c.puntajes), corpus: c.corpus },
+        registro: { ruta: "banco", categoria: c.categoria, por: c.por, idx, puntajes: top3(c.puntajes), corpus: c.corpus, lista },
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
     return respuesta;
@@ -236,7 +263,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
       guardarConsulta(env, {
         ...base, respuesta: null, modelo: "silencio", tokens_in: null, tokens_out: null,
         latencia_ms: Date.now() - inicio, error: null,
-        registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, ...extra },
+        registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, lista, ...extra },
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
   if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !PIDE_CONSEJO.test(completo) && !LOGISTICA.test(completo) && completo.split(/\s+/).length > 4) {
@@ -245,7 +272,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   }
 
   const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);
-  if (!permiso.ok) return permiso.motivo === "grupo" ? elegir.limiteGrupo(dentroDe(permiso.hastaMs)) : elegir.limitePersona(dentroDe(permiso.hastaMs));
+  if (!permiso.ok) return avisoLimite(permiso);
 
   // Memoria corta: el último intercambio de esta persona en este chat (30 min), para "¿y eso cómo?".
   const claveMemoria = userId === null ? null : `${msg.chat_id}:${userId}`; // sin id (admin anónimo): sin memoria
@@ -281,6 +308,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   if (previo) r.registro.previo = previo;
   // "hola maestro, ¿cómo entreno grafos?" → "¡Hola, Ana! …" (solo si de verdad se respondió).
   if (saludo && !r.error && r.registro.ruta === "rag") r.respuesta = `¡Hola${nombre ? `, ${nombre}` : ""}! ${r.respuesta}`;
+  if (lista) r.registro.lista = lista; // por qué no se tomó como pedido de lista
   r.registro.clasificacion = { categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus };
   ctx.waitUntil(
     guardarConsulta(env, {

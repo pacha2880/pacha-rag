@@ -1,0 +1,26 @@
+{"texto":"maestro, ¿qué problema le falta a cada uno?","comando":"/siguiente todos"}
+{"texto":"maestro dame el siguiente","comando":"/siguiente"}
+{"texto":"maestro dame uno al azar","comando":"/azar"}
+{"texto":"maestro tirame uno random de 1700 pues","comando":"/azar 1700"}
+{"texto":"maestro cuantos me faltan?","comando":"/progreso"}
+{"texto":"maestro, ¿cómo va Mateo?","comando":"/progreso Mateo"}
+{"texto":"maestro, ¿qué hago hoy?","comando":"/siguiente"}
+{"texto":"hola maestro q me toca","comando":"/siguiente"}
+{"texto":"maestro que le toca a Mateo?","comando":"/siguiente Mateo"}
+{"texto":"maestro ¿qué le toca a cada uno?","comando":"/siguiente todos"}
+{"texto":"maestro como va el grupo con la lista?","comando":"/progreso todos"}
+{"texto":"oye maestro cuantos lleva la Lucía","comando":"/progreso Lucía"}
+{"texto":"maestro pasame uno de 1500 para practicar","comando":"/azar 1500"}
+{"texto":"maestro un problema random para Diego porfa","comando":"/azar Diego"}
+{"texto":"maestro dale uno al azar de 1800 a Camila","comando":"/azar Camila 1800"}
+{"texto":"maestro un problema al azar para cada uno ps","comando":"/azar todos"}
+{"texto":"maestro ya termine este, cual es el proximo de mi lista?","comando":"/siguiente"}
+{"texto":"maestro como voy con mi lista","comando":"/progreso"}
+{"texto":"maestro cuantos problemas le faltan a José Luis?","comando":"/progreso José Luis"}
+{"texto":"maestro quien va ganando en la lista?","comando":"/progreso todos"}
+{"texto":"jajaja maestro elige vos, un problema cualquiera de mis pendientes","comando":"/azar"}
+{"texto":"maestro cual es el siguiente problema de Valentina","comando":"/siguiente Valentina"}
+{"texto":"buenas maestro, mandame otro problemita al azar de 1600","comando":"/azar 1600"}
+{"texto":"maestro cuanto le falta a cada uno para acabar su lista?","comando":"/progreso todos"}
+{"texto":"maestro, que problema de la lista me toca resolver ahora","comando":"/siguiente"}
+{"texto":"maestro el Rodrigo esta avanzando con sus problemas?","comando":"/progreso Rodrigo"}

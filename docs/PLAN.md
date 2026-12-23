@@ -4,6 +4,8 @@ Base de conocimiento (RAG) con mis consejos de programación competitiva (PachaB
 
 **Regla de delegación:** Claude hace todo. Yo (Pacha) solo hago lo que Claude no puede o no debe hacer: crear cuentas, pegar API keys, dar archivos que solo yo tengo, juzgar si una respuesta es correcta y probar en Telegram.
 
+**Este es el plan inicial (29-nov-2026) y está cerrado**, también el paso 9 (el repo es público). Cambió desde entonces: la cadena de modelos es Haiku 5.5 → Groq 120b → Groq 20b → Workers AI ([PLAN-haiku.md](PLAN-haiku.md), `src/limites.ts`); en Telegram no hay `/cupo` ni `/ping` (existe `GET /admin/cupo`); el recomendador de problemas LATAM se descartó.
+
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho
 
 ---

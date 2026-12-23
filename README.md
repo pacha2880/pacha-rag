@@ -12,11 +12,23 @@ npm test
 npx wrangler deploy
 ```
 
-Secrets (`npx wrangler secret put …`): `HUB_HMAC_SECRET` (el secreto HMAC del cliente pacha-rag en el hub), `GROQ_API_KEY`, `ADMIN_TOKEN` (para `/admin/*` y los scripts) y `DUENO_TELEGRAM_ID` (user id de Telegram del dueño, sin cupo por persona).
+Secrets (`npx wrangler secret put …`): `HUB_HMAC_SECRET` (el secreto HMAC del cliente pacha-rag en el hub), `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `ADMIN_TOKEN` (para `/admin/*` y los scripts) y `DUENO_TELEGRAM_ID` (user id de Telegram del dueño, sin cupo por persona).
 
 Los scripts (`ingest`, `evaluar`, `exportar`, `charla`) leen de `.dev.vars` `ADMIN_TOKEN` y `PACHA_RAG_URL` (`https://pacha-rag.<tu-subdominio>.workers.dev`).
 
 La tesis, la encuesta, los artículos y los chunks generados no están en el repo (ver `corpus/README.md`). `scripts/chunk.mjs` los necesita y se detiene si faltan; así `scripts/ingest.mjs`, que borra del índice lo que ya no está en local, nunca corre con un corpus incompleto.
+
+## Pedidos sobre las listas de problemas
+
+«Maestro, dame uno al azar de 1700» no lo contesta este Worker: los datos los tiene pacha-coach. `src/listas.ts` filtra por palabras y le pregunta a Haiku, con una herramienta (`consultar_lista`), qué piden; el resultado se vuelve un comando que se le devuelve al hub:
+
+```json
+{"comando": "/azar 1700", "texto": "No encontré tu lista. …"}
+```
+
+El hub se lo pasa al dueño del comando como si la persona lo hubiera escrito; `texto` es el respaldo si ese cliente no contesta. Comandos: `/siguiente [todos|nombre]`, `/progreso [todos|nombre]` y `/azar [todos|nombre] [rating]`. Si Haiku no elige la herramienta, falla, no tiene cupo o tarda más de 4 s, el mensaje sigue al camino normal. Sin `ANTHROPIC_API_KEY` esta parte no corre.
+
+`node scripts/evaluar-listas.mjs` mide con Haiku real (menos de un centavo de dólar por corrida, lee `ANTHROPIC_API_KEY` de `.dev.vars`) que las preguntas de entrenamiento no usen la herramienta y que los pedidos de `eval/listas.jsonl` den el comando exacto.
 
 ## Licencia
 

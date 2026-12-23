@@ -9,6 +9,8 @@ Todo lo que se indexa en Vectorize sale de esta carpeta. Origen principal: la ca
 | `pachabook/` | Fuente LaTeX del PachaBook (112 consejos + 13 extras) | Sí: un consejo = un chunk |
 | `tesis/` | Tesis tal como se presentó, en markdown sin imágenes, y el resumen oficial | Sí: por sección |
 | `articulos/` | Texto extraído (pdftotext) de los artículos citados | Sí |
+| `fichas/` | Fichas de coach de los libros técnicos y artículos | Sí |
+| `comunidad/` | Fichas de comunidad (Codeforces) | Sí |
 | `eventos/` | Datos de concursos con nombre propio (SanSi Cup 2026), una sección `##` = un chunk. Tienen prioridad máxima, y si la pregunta nombra el evento siempre entran (alias en `src/buscar.ts`, `EVENTOS`) | Sí |
 | `datos/` | Encuesta a competidores destacados, agregada y sin nombres | Sí: una fila = un chunk |
 | `_originales/` | PDF originales. En `.gitignore`: tienen copyright de terceros | No |
@@ -62,7 +64,7 @@ Todos están en la bibliografía de la tesis. Las claves usan el formato `autorA
 | `latam_tags.csv` | Diccionario de los números de tag (generales y específicos) | Mismo repo, `tags.csv` |
 | `encuesta_practicas.csv` | Cada práctica, con su importancia, dificultad y aplicabilidad promedio y la distribución de respuestas de los competidores destacados encuestados. Ya está agregada y no tiene nombres | la carpeta de la tesis (`Encuestitas/datos_procesados.csv`) |
 
-## Pendiente de decidir
+## Libros técnicos (decidido: solo fichas)
 
 - **Libros técnicos:** CP4 Libro 1 y Libro 2 (Halim, en inglés), Laaksonen, Carvajal y *Book of Proof* (Hammack, no citado pero pedido explícitamente). Su texto queda en `_originales/*.txt` y **no se indexa**. Lo que se indexa son las fichas de coach de `fichas/` (plantilla en `fichas/PLANTILLA.md`, piloto en `fichas/_piloto/`). El CP4 en español se descartó: está escaneado y sin texto.
 

@@ -1,6 +1,6 @@
 # Charla y personalidad de «Maestro»
 
-Estado: **implementado y desplegado el 1-dic-2026 (bot v2, prompt p6)**. Código en `src/charla/`, banco en `charla/banco.json`, ejemplos de Microsoft en `charla/microsoft.json`, carga y evaluación con `node scripts/charla.mjs [--evaluar <set.jsonl>]`.
+Estado: **implementado y desplegado el 1-dic-2026 (bot v2, prompt p6)**. Desde el 16-dic la charla usa Haiku, con el 20b de Groq de respaldo ([PLAN-haiku.md](PLAN-haiku.md)); el prompt vigente está en `src/version.ts`. Código en `src/charla/`, banco en `charla/banco.json`, ejemplos de Microsoft en `charla/microsoft.json`, carga y evaluación con `node scripts/charla.mjs [--evaluar <set.jsonl>]`.
 
 ## Resultado final (después de duplicar el banco)
 
