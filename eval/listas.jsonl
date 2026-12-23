@@ -24,3 +24,61 @@
 {"texto":"maestro cuanto le falta a cada uno para acabar su lista?","comando":"/progreso todos"}
 {"texto":"maestro, que problema de la lista me toca resolver ahora","comando":"/siguiente"}
 {"texto":"maestro el Rodrigo esta avanzando con sus problemas?","comando":"/progreso Rodrigo"}
+{"texto":"maestro cuál es mi próximo problema?","comando":"/siguiente"}
+{"texto":"Maestro, ¿con cuál problema sigo?","comando":"/siguiente"}
+{"texto":"maestro ya terminé el anterior, pásame el que sigue de mi lista","comando":"/siguiente"}
+{"texto":"maestro que problema me toca hoy","comando":"/siguiente"}
+{"texto":"buenas maestro, ¿qué problema le toca a Fernanda?","comando":"/siguiente Fernanda"}
+{"texto":"maestro muéstrame el próximo ejercicio de Óscar","comando":"/siguiente Óscar"}
+{"texto":"maestro, el siguiente problema de todos por favor","comando":"/siguiente todos"}
+{"texto":"maestro ¿cuál le toca a cada integrante del grupo?","comando":"/siguiente todos"}
+{"texto":"maestro lánzame un problema random","comando":"/azar"}
+{"texto":"maestro elige tú uno cualquiera de los que me faltan","comando":"/azar"}
+{"texto":"maestro quiero un problema al azar de 1400","comando":"/azar 1400"}
+{"texto":"maestro sácame uno de 1900 de mi lista","comando":"/azar 1900"}
+{"texto":"maestro, tírale un problema aleatorio a Rodrigo","comando":"/azar Rodrigo"}
+{"texto":"maestro dale a Valeria uno random de 1600","comando":"/azar Valeria 1600"}
+{"texto":"maestro un problema al azar para cada uno","comando":"/azar todos"}
+{"texto":"maestro uno de 1500 al azar para todos","comando":"/azar todos 1500"}
+{"texto":"maestro cuántos problemas me quedan?","comando":"/progreso"}
+{"texto":"Maestro ¿cómo voy con mi lista?","comando":"/progreso"}
+{"texto":"maestro muéstrame mi progreso","comando":"/progreso"}
+{"texto":"maestro cuántos llevo resueltos de la lista","comando":"/progreso"}
+{"texto":"maestro ¿cuántos le faltan a Gabriel?","comando":"/progreso Gabriel"}
+{"texto":"maestro cómo va Ximena con sus problemas","comando":"/progreso Ximena"}
+{"texto":"maestro muestra el ranking de la lista","comando":"/progreso todos"}
+{"texto":"maestro ¿quién va ganando?","comando":"/progreso todos"}
+{"texto":"maestro dime el avance de todo el grupo","comando":"/progreso todos"}
+{"texto":"maestro ¿cuántos problemas hay que resolver para llegar a experto?","comando":null}
+{"texto":"maestro, ¿es bueno resolver problemas al azar o mejor por temas?","comando":null}
+{"texto":"maestro ¿cómo va tu día?","comando":null}
+{"texto":"maestro ¿qué hago cuando me trabo en un problema?","comando":null}
+{"texto":"maestro ¿cuándo es el próximo contest de Codeforces?","comando":null}
+{"texto":"maestro ¿cuánto falta para la ICPC?","comando":null}
+{"texto":"maestro ¿cómo armo una lista de problemas para mi equipo?","comando":null}
+{"texto":"maestro siento que no avanzo, llevo 200 problemas y sigo en 1200","comando":null}
+{"texto":"maestro ¿qué tema me toca estudiar después de segment tree?","comando":null}
+{"texto":"maestro ¿sirve de algo mantener una racha en Codeforces?","comando":null}
+{"texto":"maestro ¿cómo va la inscripción de la SanSi Cup?","comando":null}
+{"texto":"maestro explícame el problema de la mochila","comando":null}
+{"texto":"maestro ¿quién va a ganar el mundial?","comando":null}
+{"texto":"maestro me falta motivación para resolver problemas","comando":null}
+{"texto":"maestro ¿cómo se calcula el ranking en la ICPC?","comando":null}
+{"texto":"maestro ¿los problemas de 1700 son muy difíciles para un principiante?","comando":null}
+{"texto":"maestro tengo problemas con mi equipo, no nos ponemos de acuerdo","comando":null}
+{"texto":"maestro ¿cuánto tiempo le dedico a un problema antes de ver el editorial?","comando":null}
+{"texto":"maestro ¿qué significa que un algoritmo sea aleatorio?","comando":null}
+{"texto":"maestro ya resolví el problema, gracias","comando":null}
+{"texto":"maestro ¿hay algún libro con listas de ejercicios de grafos?","comando":null}
+{"texto":"maestro cuéntame un chiste random","comando":null}
+{"texto":"maestro ¿cómo vamos a llegar a la final si nadie entrena?","comando":null}
+{"texto":"maestro ¿en qué orden resuelvo los problemas durante un contest?","comando":null}
+{"texto":"maestro ¿cómo llevo un registro de mi progreso?","comando":null}
+{"texto":"maestro dame un ejercicio al azar","comando":"/azar"}
+{"texto":"maestro, dame el siguiente ejercicio","comando":"/siguiente"}
+{"texto":"maestro pásame un ejercicio random de 1700","comando":"/azar 1700"}
+{"texto":"maestro resuélveme el ejercicio de la clase","comando":null}
+{"texto":"maestro hazme el ejercicio 3 de la tarea","comando":null}
+{"texto":"maestro dame un ejercicio resuelto de grafos","comando":null}
+{"texto":"maestro dame un ejemplo de ejercicio de dp explicado","comando":null}
+{"texto":"maestro pásame el ejercicio resuelto","comando":null}

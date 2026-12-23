@@ -28,8 +28,12 @@ export const PARECE_LISTA = new RegExp(
   "iu",
 );
 
-/** ¿Vale la pena preguntarle a Haiku? Lo que ya decide una regla fija («resuélveme el problema A») no pasa. */
-export const puedeSerLista = (completo: string, texto: string) => PARECE_LISTA.test(texto) && !reglaFija(completo);
+/**
+ * ¿Vale la pena preguntarle a Haiku? Lo que ya decide una regla fija («dame el código del 1850C») no pasa.
+ * «Ejercicio» no cuenta para esa regla: «dame un ejercicio al azar» pide de la lista, no que se lo resuelvan.
+ */
+export const puedeSerLista = (completo: string, texto: string) =>
+  PARECE_LISTA.test(texto) && !reglaFija(completo.replace(/ejercicio/giu, "problema"));
 
 export const HERRAMIENTA: Anthropic.Tool = {
   name: "consultar_lista",
@@ -66,7 +70,7 @@ const SISTEMA = "Decide si el mensaje de un alumno pide un dato de las listas de
 /** La petición exacta a Haiku. scripts/evaluar-listas.mjs usa esta misma, para medir lo que corre en producción. */
 export const peticion = (texto: string): Anthropic.MessageCreateParamsNonStreaming => ({
   model: MODELO_HAIKU,
-  max_tokens: 200,
+  max_tokens: 300, // lo más largo que se midió fueron 172: cortada, la herramienta no sirve
   system: SISTEMA,
   messages: [{ role: "user", content: texto }],
   tools: [HERRAMIENTA],
@@ -79,6 +83,8 @@ const sinTildes = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLow
 const YO = /^(?:a )?(?:yo|mi|me|yo mismo|mi mismo|yo misma|mi misma)$/;
 const TODOS = /^(?:a |de )?(?:tod[oa]s|cada (?:un[oa]|alumno|persona|quien)|(?:todo )?(?:el )?(?:grupo|equipo)|nosotros)$/;
 
+const MAX_NOMBRE = 40; // el hub acepta comandos de hasta 100 caracteres
+
 /** El argumento «quién»: "" (quien escribe), "todos" o un nombre. Es texto libre del modelo: solo pasan letras, espacios, - y '. */
 export function limpiarQuien(quien: string): string {
   const x = quien
@@ -90,7 +96,10 @@ export function limpiarQuien(quien: string): string {
   const plano = sinTildes(x);
   if (!/\p{L}/u.test(x) || YO.test(plano)) return "";
   if (TODOS.test(plano)) return "todos";
-  return x.slice(0, 20).trim();
+  // Si no cabe, se corta entre palabras: medio apellido no le sirve a pacha-coach para encontrar a la persona.
+  if (x.length <= MAX_NOMBRE) return x;
+  const corte = x.lastIndexOf(" ", MAX_NOMBRE);
+  return x.slice(0, corte > 0 ? corte : MAX_NOMBRE);
 }
 
 /** Entrada de la herramienta → comando de pacha-coach. null si la entrada no tiene la forma esperada. */

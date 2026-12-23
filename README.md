@@ -28,7 +28,7 @@ La tesis, la encuesta, los artículos y los chunks generados no están en el rep
 
 El hub se lo pasa al dueño del comando como si la persona lo hubiera escrito; `texto` es el respaldo si ese cliente no contesta. Comandos: `/siguiente [todos|nombre]`, `/progreso [todos|nombre]` y `/azar [todos|nombre] [rating]`. Si Haiku no elige la herramienta, falla, no tiene cupo o tarda más de 4 s, el mensaje sigue al camino normal. Sin `ANTHROPIC_API_KEY` esta parte no corre.
 
-`node scripts/evaluar-listas.mjs` mide con Haiku real (menos de un centavo de dólar por corrida, lee `ANTHROPIC_API_KEY` de `.dev.vars`) que las preguntas de entrenamiento no usen la herramienta y que los pedidos de `eval/listas.jsonl` den el comando exacto.
+`node scripts/evaluar-listas.mjs` mide con Haiku real (alrededor de un centavo de dólar por corrida, lee `ANTHROPIC_API_KEY` de `.dev.vars`) que las preguntas de entrenamiento no usen la herramienta y que los pedidos de `eval/listas.jsonl` den el comando exacto.
 
 ## Licencia
 

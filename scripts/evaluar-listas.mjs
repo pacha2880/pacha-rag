@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ¿Haiku distingue un pedido de lista de una pregunta de entrenamiento? Lo llama de verdad, con la misma petición
-// que producción (src/listas.ts) y la key de .dev.vars. Cuesta menos de un centavo; no toca el bot desplegado.
+// que producción (src/listas.ts) y la key de .dev.vars. Cuesta alrededor de un centavo; no toca el bot desplegado.
 //
 //   node scripts/evaluar-listas.mjs [archivo.jsonl]   # con un archivo, corre solo esos casos
 //

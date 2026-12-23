@@ -89,10 +89,11 @@ describe("armar el comando", () => {
     for (const r of ["17", "17000", "1700 /start", "fácil"]) expect(c("azar", "yo", r), r).toBe("/azar");
     expect(c("siguiente", "yo", "1700")).toBe("/siguiente");
   });
-  it("el nombre es texto libre: sin símbolos, dígitos ni saltos, máximo 20", () => {
+  it("el nombre es texto libre: sin símbolos, dígitos ni saltos, máximo 40 y sin cortar palabras", () => {
     expect(limpiarQuien("/start\n@ana_1 <b>")).toBe("start ana b");
     expect(limpiarQuien("D’Angelo-Paz")).toBe("D'Angelo-Paz");
-    expect(limpiarQuien("a".repeat(50))).toHaveLength(20);
+    expect(limpiarQuien("a".repeat(50))).toHaveLength(40);
+    expect(limpiarQuien("María Fernanda Gutiérrez Villarroel Mamani")).toBe("María Fernanda Gutiérrez Villarroel");
     expect(limpiarQuien("🎲 123")).toBe("");
   });
   it("entrada que no valida o stop_reason distinto de tool_use: sin comando", () => {
@@ -114,8 +115,10 @@ describe("filtro de palabras", () => {
       expect(puedeSerLista(t, t), t).toBe(false);
   });
   it("lo que decide una regla fija no pasa", () => {
-    const t = "dame la solución del problema A";
-    expect(puedeSerLista(t, t)).toBe(false);
+    for (const t of ["dame la solución del problema A", "dame la solución del ejercicio B", "escríbeme el código del ejercicio 3"]) expect(puedeSerLista(t, t), t).toBe(false);
+  });
+  it("«ejercicio» se pide igual que «problema»", () => {
+    for (const t of ["dame un ejercicio al azar", "dame el siguiente ejercicio", "pásame un ejercicio random de 1700"]) expect(puedeSerLista(t, t), t).toBe(true);
   });
 });
 
