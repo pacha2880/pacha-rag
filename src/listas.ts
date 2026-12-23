@@ -18,29 +18,37 @@ export const PARECE_LISTA = new RegExp(
       "(?:c[oó]mo|qui[eé]n|en qu[eé]) (?:va|van|voy|vamos|andan?|ando)",
       "(?:qu?|qu[eé]) (?:hago|hacemos|resuelvo|resolvemos|hay|tengo)(?: para)? (?:hoy|ahora)",
       "(?:qu?|qu[eé]) (?:me |nos |le |les )?sigue",
+      "tienen? (?:qu?|que) (?:hacer|resolver)",
       "cu[aá]nt[oa]s? (?:llev[oa]n?|llevamos|hizo|hice|va|van|voy)",
       // «dame uno», «pásame otro», «tírame uno de 1700»: sin decir «problema».
       "(?:da|d[aá]|pasa|p[aá]sa|tira|t[ií]ra|manda|m[aá]nda|pon|suelta|su[eé]lta)(?:me|nos) (?:un[oa]?|otr[oa])",
       String.raw`un[oa]?(?: de)? \d{3,4}`,
-      "algo (?:para|q|que) (?:resolver|hacer|practicar)",
+      "algo (?:pa|para|q|que) (?:resolver|hacer|practicar)",
+      "cualquiera",
     ].join("|") +
     String.raw`)(?![\p{L}\p{N}])`,
   "iu",
 );
+
+// «¿Cuántos problemas me faltan para ser experto?» pide consejo, no su lista, y Haiku lo confunde casi siempre.
+const META =
+  /(?<![\p{L}])(?:pa|para)\s+(?:(?:ser|clasificar|subir|llegar(?!\s+al\s+d[ií]a))|(?:ir\s+a\s+)?la\s+(?:icpc|sansi))(?![\p{L}])/iu;
 
 /**
  * ¿Vale la pena preguntarle a Haiku? Lo que ya decide una regla fija («dame el código del 1850C») no pasa.
  * «Ejercicio» no cuenta para esa regla: «dame un ejercicio al azar» pide de la lista, no que se lo resuelvan.
  */
 export const puedeSerLista = (completo: string, texto: string) =>
-  PARECE_LISTA.test(texto) && !reglaFija(completo.replace(/ejercicio/giu, "problema"));
+  PARECE_LISTA.test(texto) && !META.test(texto) && !reglaFija(completo.replace(/ejercicio/giu, "problema"));
 
 export const HERRAMIENTA: Anthropic.Tool = {
   name: "consultar_lista",
   description:
     "Consulta la lista personal de problemas de Codeforces que el coach le asignó a cada alumno. " +
-    "Úsala solo si piden un dato de esas listas: el siguiente problema, uno al azar, cuántos faltan o cómo va alguien. " +
-    "No la uses para consejos de entrenamiento (cuántos problemas hacer, qué tipo conviene) ni para resolver o explicar un problema.",
+    "Úsala solo si piden un dato de esas listas: el siguiente problema, uno al azar, cuántos faltan, cómo va alguien o el ranking del grupo. " +
+    "No la uses para consejos de entrenamiento (cuántos problemas hacer, qué tipo conviene) ni para resolver o explicar un problema. " +
+    "Tampoco si recién empieza y pregunta por dónde o con qué problema empezar, si terminó un curso o un tema y pregunta " +
+    "qué sigue, ni si cuenta cuánto entrena o cómo se siente y pregunta si va bien.",
   strict: true,
   input_schema: {
     type: "object",

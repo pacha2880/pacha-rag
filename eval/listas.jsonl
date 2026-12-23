@@ -82,3 +82,102 @@
 {"texto":"maestro dame un ejercicio resuelto de grafos","comando":null}
 {"texto":"maestro dame un ejemplo de ejercicio de dp explicado","comando":null}
 {"texto":"maestro pásame el ejercicio resuelto","comando":null}
+{"texto":"maestro dame cualquiera de 1600 q ya me aburri de los faciles","comando":"/azar 1600"}
+{"texto":"maestro, ¿cuántos me faltan para terminar la lista?","comando":"/progreso"}
+{"texto":"maestro, ¿cuántos me faltan para ir al día?","comando":"/progreso"}
+{"texto":"maestro, ¿qué hago hoy?","comando":"/siguiente"}
+{"texto":"maestro cuanto me falta pa terminar mi lista","comando":"/progreso"}
+{"texto":"maestro soy nuevo, por cual problema empiezo?","comando":null}
+{"texto":"maestro recien empiezo en esto, que problema hago primero","comando":null}
+{"texto":"maestro quiero empezar en codeforces, cual es el primer problema q deberia hacer","comando":null}
+{"texto":"maestro termine el curso de progra 1 cual es el siguiente paso","comando":null}
+{"texto":"maestro ya se usar arrays y strings, cual seria el siguiente paso","comando":null}
+{"texto":"maestro acabo de llegar a especialista, cual es el siguiente paso","comando":null}
+{"texto":"maestro soy de primer semestre, q problemas resuelvo hoy para empezar?","comando":null}
+{"texto":"maestro somos un equipo nuevo, que problemas hacemos primero","comando":null}
+{"texto":"maestro como voy? llevo 3 meses haciendo 2 problemas por dia","comando":null}
+{"texto":"maestro llevo 80 problemas resueltos, voy bien?","comando":null}
+{"texto":"maestro me falta mucho para ser bueno, ya llevo 1 año y nada","comando":null}
+{"texto":"maestro cuanto me falta para llegar a 1600","comando":null}
+{"texto":"maestro cuantos problemas me faltan para ser experto","comando":null}
+{"texto":"maestro cuantos problemas me faltan resolver para llegar a verde","comando":null}
+{"texto":"maestro cuanto me falta para ser candidato a master si estoy en 1700","comando":null}
+{"texto":"maestro, ¿qué me falta para llegar a experto?","comando":null}
+{"texto":"maestro, ¿qué me falta para clasificar al regional?","comando":null}
+{"texto":"maestro, ¿qué resuelvo hoy para llegar bien a la SanSi Cup?","comando":null}
+{"texto":"maestro que hago ahora que ya paso la icpc","comando":null}
+{"texto":"maestro que tan seguido hay q hacer virtual contests, me falta tiempo por la u","comando":null}
+{"texto":"maestro q opinas del ranking de codeforces, sirve pa conseguir pega?","comando":null}
+{"texto":"maestro cuanto falta para el contest de hoy","comando":null}
+{"texto":"maestro cual sigue en mi lista","comando":"/siguiente"}
+{"texto":"maestro q problema me toca ahorita","comando":"/siguiente"}
+{"texto":"Maestro pásame el siguiente porfa","comando":"/siguiente"}
+{"texto":"maestro que le toca a la Lucia","comando":"/siguiente Lucia"}
+{"texto":"maestro cual es el prox problema del Diego","comando":"/siguiente Diego"}
+{"texto":"maestro q tiene q resolver cada uno","comando":"/siguiente todos"}
+{"texto":"maestro tirame un problema cualquiera","comando":"/azar"}
+{"texto":"maestro uno random pls","comando":"/azar"}
+{"texto":"maestro dame uno de 1300","comando":"/azar 1300"}
+{"texto":"maestro un ejercicio al azar de 2000 para Camila","comando":"/azar Camila 2000"}
+{"texto":"maestro sortea un problema para todos","comando":"/azar todos"}
+{"texto":"maestro escogeme uno al azar q no haya resuelto","comando":"/azar"}
+{"texto":"maestro cuantos me quedan","comando":"/progreso"}
+{"texto":"maestro como estoy yendo con la lista","comando":"/progreso"}
+{"texto":"maestro como va el Bruno","comando":"/progreso Bruno"}
+{"texto":"maestro cuantos lleva Paola","comando":"/progreso Paola"}
+{"texto":"maestro como vamos todos con las listas","comando":"/progreso todos"}
+{"texto":"maestro pasame el ranking","comando":"/progreso todos"}
+{"texto":"maestro quien resolvio mas de su lista","comando":"/progreso todos"}
+{"texto":"maestro mi avance porfavor","comando":"/progreso"}
+{"texto":"maestro recién aprendí for y while, qué problemas me recomiendas","comando":null}
+{"texto":"maestro nunca hice un contest, con que problema arranco","comando":null}
+{"texto":"maestro cual es el siguiente tema q me conviene ver","comando":null}
+{"texto":"maestro termine de aprender grafos, q sigue","comando":null}
+{"texto":"maestro hago 5 problemas al dia, esta bien o es mucho?","comando":null}
+{"texto":"maestro me siento estancado, llevo semanas sin resolver nada","comando":null}
+{"texto":"maestro cuantos problemas resolviste tu","comando":null}
+{"texto":"maestro que rating necesito pa la icpc","comando":null}
+{"texto":"maestro cuantos problemas debo hacer pa llegar a azul","comando":null}
+{"texto":"maestro es mejor hacer problemas de mi rating o mas dificiles","comando":null}
+{"texto":"maestro no entiendo este problema de dp, me explicas","comando":null}
+{"texto":"maestro q hago si no me sale ningun problema en el contest","comando":null}
+{"texto":"maestro cuando es la proxima sansi cup","comando":null}
+{"texto":"maestro q pasa si me falta un caso en el testcase","comando":null}
+{"texto":"maestro como saco el numero aleatorio en c++","comando":null}
+{"texto":"maestro que lista de problemas recomiendas para aprender dp","comando":null}
+{"texto":"maestro el ranking de codeforces como funciona","comando":null}
+{"texto":"maestro mi compañero ya me paso en rating, que hago","comando":null}
+{"texto":"maestro tengo un problema con mi compu, se cuelga","comando":null}
+{"texto":"maestro cual fue el problema mas dificil q viste","comando":null}
+{"texto":"maestro el siguiente pues","comando":"/siguiente"}
+{"texto":"maestro dime q me toca","comando":"/siguiente"}
+{"texto":"maestro siguiente problema de Sofia","comando":"/siguiente Sofia"}
+{"texto":"maestro q problema tiene que hacer hoy Marcelo","comando":"/siguiente Marcelo"}
+{"texto":"maestro el problema de hoy de cada uno","comando":"/siguiente todos"}
+{"texto":"maestro cual le falta a cada quien","comando":"/siguiente todos"}
+{"texto":"maestro dame otro al azar","comando":"/azar"}
+{"texto":"maestro uno aleatorio de 1800 porfis","comando":"/azar 1800"}
+{"texto":"maestro dale uno random a Pablo","comando":"/azar Pablo"}
+{"texto":"maestro elige un problema al azar pal grupo","comando":"/azar todos"}
+{"texto":"maestro ya cuantos hice","comando":"/progreso"}
+{"texto":"maestro cuanto me queda de la lista","comando":"/progreso"}
+{"texto":"maestro como le va a Daniela con su lista","comando":"/progreso Daniela"}
+{"texto":"maestro muestrame como van todos","comando":"/progreso todos"}
+{"texto":"maestro ranking","comando":"/progreso todos"}
+{"texto":"maestro como voy","comando":"/progreso"}
+{"texto":"maestro acabe el libro de cp4, ahora que sigue","comando":null}
+{"texto":"maestro termine la uni, cual es mi siguiente paso","comando":null}
+{"texto":"maestro como voy a mejorar si no tengo tiempo","comando":null}
+{"texto":"maestro voy bien si hago 3 al dia?","comando":null}
+{"texto":"maestro llevo un año en 1300, que hago","comando":null}
+{"texto":"maestro q problemas haces tu","comando":null}
+{"texto":"maestro ya aprendi dfs y bfs, que me toca aprender","comando":null}
+{"texto":"maestro con cuantos problemas resueltos se llega a master","comando":null}
+{"texto":"maestro cual es el proximo evento","comando":null}
+{"texto":"maestro me faltan ganas","comando":null}
+{"texto":"maestro sirve hacer la lista de cses","comando":null}
+{"texto":"maestro que es mejor, uno dificil o tres faciles","comando":null}
+{"texto":"maestro como va el campeonato de la sansi cup","comando":null}
+{"texto":"maestro el juez me dice wrong answer en el caso 2 del problema, por que sera","comando":null}
+{"texto":"maestro que hago hoy si estoy cansado","comando":null}
+{"texto":"maestro cual es el ranking de bolivia en la icpc","comando":null}

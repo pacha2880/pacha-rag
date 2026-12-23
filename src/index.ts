@@ -223,7 +223,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   // «Maestro, dame el siguiente»: pedido sobre las listas. Va antes de clasificar porque el router de charla (o el
   // silencio del grupo) se lo quedaría. Si Haiku no elige la herramienta, el mensaje sigue como siempre.
   let lista: PedidoLista | undefined;
-  if (puedeSerLista(completo, texto)) {
+  if (puedeSerLista(completo, texto) && (await estado.quedaTurno(userId, grupo ? msg.chat_id : null))) {
     lista = await pedirLista(env, texto);
     if (lista.comando) {
       const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);

@@ -138,6 +138,32 @@ export class Estado extends DurableObject {
 
   // ---------- cupo por persona ----------
 
+  /** El cupo que está lleno ahora, o null si puede preguntar. No registra nada. */
+  private cupoLleno(userId: number | null, grupoChatId: number | null, ahora: number): { hastaMs: number; motivo: "persona" | "grupo" } | null {
+    const sql = this.ctx.storage.sql;
+    sql.exec(`DELETE FROM preguntas WHERE ts < ?`, ahora - HORA);
+    sql.exec(`DELETE FROM preguntas_grupo WHERE ts < ?`, ahora - HORA);
+
+    if (userId !== null && userId !== this.dueno) {
+      const ts = sql.exec(`SELECT ts FROM preguntas WHERE user_id = ? ORDER BY ts`, userId).toArray().map((r) => Number(r.ts));
+      if (ts.length >= PREGUNTAS_POR_HORA_USUARIO) {
+        return { hastaMs: ts[ts.length - PREGUNTAS_POR_HORA_USUARIO] + HORA, motivo: "persona" };
+      }
+    }
+    if (grupoChatId !== null) {
+      const ts = sql.exec(`SELECT ts FROM preguntas_grupo WHERE chat_id = ? ORDER BY ts`, grupoChatId).toArray().map((r) => Number(r.ts));
+      if (ts.length >= PREGUNTAS_POR_HORA_GRUPO) {
+        return { hastaMs: ts[ts.length - PREGUNTAS_POR_HORA_GRUPO] + HORA, motivo: "grupo" };
+      }
+    }
+    return null;
+  }
+
+  /** ¿Le queda cupo? Solo mira: para no pagar una llamada a quien igual va a recibir el aviso de límite. */
+  async quedaTurno(userId: number | null, grupoChatId: number | null = null, ahora = Date.now()): Promise<boolean> {
+    return !this.cupoLleno(userId, grupoChatId, ahora);
+  }
+
   /**
    * Registra una pregunta si quedan cupos en la última hora: el de la persona (10, Pacha sin tope)
    * y, si viene de un grupo, el del grupo (15 entre todos). Si alguno está lleno no se registra nada.
@@ -147,25 +173,11 @@ export class Estado extends DurableObject {
     grupoChatId: number | null = null,
     ahora = Date.now(),
   ): Promise<{ ok: true } | { ok: false; hastaMs: number; motivo: "persona" | "grupo" }> {
+    const lleno = this.cupoLleno(userId, grupoChatId, ahora);
+    if (lleno) return { ok: false, ...lleno };
     const sql = this.ctx.storage.sql;
-    sql.exec(`DELETE FROM preguntas WHERE ts < ?`, ahora - HORA);
-    sql.exec(`DELETE FROM preguntas_grupo WHERE ts < ?`, ahora - HORA);
-
-    const cuentaPersona = userId !== null && userId !== this.dueno;
-    if (cuentaPersona) {
-      const ts = sql.exec(`SELECT ts FROM preguntas WHERE user_id = ? ORDER BY ts`, userId).toArray().map((r) => Number(r.ts));
-      if (ts.length >= PREGUNTAS_POR_HORA_USUARIO) {
-        return { ok: false, hastaMs: ts[ts.length - PREGUNTAS_POR_HORA_USUARIO] + HORA, motivo: "persona" };
-      }
-    }
-    if (grupoChatId !== null) {
-      const ts = sql.exec(`SELECT ts FROM preguntas_grupo WHERE chat_id = ? ORDER BY ts`, grupoChatId).toArray().map((r) => Number(r.ts));
-      if (ts.length >= PREGUNTAS_POR_HORA_GRUPO) {
-        return { ok: false, hastaMs: ts[ts.length - PREGUNTAS_POR_HORA_GRUPO] + HORA, motivo: "grupo" };
-      }
-      sql.exec(`INSERT INTO preguntas_grupo (chat_id, ts) VALUES (?, ?)`, grupoChatId, ahora);
-    }
-    if (cuentaPersona) sql.exec(`INSERT INTO preguntas (user_id, ts) VALUES (?, ?)`, userId, ahora);
+    if (grupoChatId !== null) sql.exec(`INSERT INTO preguntas_grupo (chat_id, ts) VALUES (?, ?)`, grupoChatId, ahora);
+    if (userId !== null && userId !== this.dueno) sql.exec(`INSERT INTO preguntas (user_id, ts) VALUES (?, ?)`, userId, ahora);
     return { ok: true };
   }
 

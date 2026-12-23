@@ -107,7 +107,7 @@ describe("armar el comando", () => {
 
 describe("filtro de palabras", () => {
   it("entran los pedidos, también sin decir «problema»", () => {
-    for (const t of ["dame el siguiente", "¿qué hago hoy?", "q hago hoy", "¿qué le toca a Mateo?", "pásame uno de 1500", "tirame otro", "¿cuántos llevo?", "¿cómo va Lucía?", "que sigue?", "uno random"])
+    for (const t of ["dame el siguiente", "¿qué hago hoy?", "q hago hoy", "¿qué le toca a Mateo?", "pásame uno de 1500", "tirame otro", "¿cuántos llevo?", "¿cómo va Lucía?", "que sigue?", "uno random", "dame cualquiera de 1600", "algo pa resolver", "¿qué tiene que hacer cada uno?"])
       expect(puedeSerLista(t, t), t).toBe(true);
   });
   it("no entran la charla ni las preguntas de siempre", () => {
@@ -116,6 +116,11 @@ describe("filtro de palabras", () => {
   });
   it("lo que decide una regla fija no pasa", () => {
     for (const t of ["dame la solución del problema A", "dame la solución del ejercicio B", "escríbeme el código del ejercicio 3"]) expect(puedeSerLista(t, t), t).toBe(false);
+  });
+  it("lo que falta para una meta es consejo, no su lista", () => {
+    for (const t of ["¿cuántos problemas me faltan para ser experto?", "cuanto me falta pa llegar a 1600", "¿qué resuelvo hoy para llegar bien a la SanSi Cup?", "¿cuánto falta para la ICPC?"])
+      expect(puedeSerLista(t, t), t).toBe(false);
+    for (const t of ["¿cuántos me faltan para terminar la lista?", "¿cuánto me falta para llegar al día?", "¿cuántos me faltan para ir al día?"]) expect(puedeSerLista(t, t), t).toBe(true);
   });
   it("«ejercicio» se pide igual que «problema»", () => {
     for (const t of ["dame un ejercicio al azar", "dame el siguiente ejercicio", "pásame un ejercicio random de 1700"]) expect(puedeSerLista(t, t), t).toBe(true);
@@ -146,13 +151,14 @@ describe("POST /hook con pedidos de lista", () => {
     expect(await enviar(e, "maestro muestra el siguiente problema de cada uno porfa", true)).toEqual({ comando: "/siguiente todos", texto: RESPALDO_LISTA });
   });
 
-  it("sin turnos: el aviso de siempre, sin comando", async () => {
-    simular(() => haiku({ que: "siguiente", quien: "yo", rating: "" }));
+  it("sin turnos: el aviso de siempre, sin comando y sin pagarle a Haiku", async () => {
+    const f = simular(() => haiku({ que: "siguiente", quien: "yo", rating: "" }));
     const { e, estado } = envFalso();
     for (let i = 0; i < PREGUNTAS_POR_HORA_USUARIO; i++) await estado.permitirPregunta(PERSONA);
     const r = await enviar(e, "maestro dame el siguiente");
     expect(r.comando).toBeUndefined();
     expect(r.texto).toMatch(/ en \d+ (hora|minuto)/);
+    expect(conHerramienta(f)).toHaveLength(0);
   });
 
   const PREGUNTA = "maestro, ¿cuántos problemas debería hacer por día?";
