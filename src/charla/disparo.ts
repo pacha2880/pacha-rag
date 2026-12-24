@@ -108,6 +108,10 @@ const PALABRA_LOGISTICA =
 const EVENTO = /(sans[ií]\s*-?\s*cup|sansicup|taller|final|clasificatoria|evento|concurso|competencia)/iu;
 export const LOGISTICA = { test: (t: string) => PALABRA_LOGISTICA.test(t) && EVENTO.test(t) };
 
+// «¿Tienes memoria?», «¿te acuerdas de lo que te dije?»: preguntan por su memoria, no cómo se usa.
+const MEMORIA =
+  /(?<![\p{L}])(?:(?:tienes|ten[eé]s|guardas) memoria|(?:recuerdas|record[aá]s|recordar[aá]s|te acuerdas|te acord[aá]s|te acordar[aá]s|te olvidas) (?:de )?(?:m[ií](?![\p{L}])|lo (?:que|de lo que) (?:te|hablamos|dije|escrib|pregunt)|(?:nuestra|esta|la) conversaci[oó]n|mis (?:mensajes|preguntas)))/iu;
+
 export function reglaFija(t: string): string | null {
   if (DOBLE_SENTIDO.test(t) && !REGLAS[0][1].test(t)) return "doble_sentido";
   if (PEDIDO_PACHA.test(t)) return "pedido_pacha";
@@ -120,6 +124,7 @@ export function reglaFija(t: string): string | null {
   if (primera[1].test(t)) return primera[0]; // crisis siempre primero
   if (GROSERIA.test(t) && (t.trim().split(/\s+/).length === 1 || AL_BOT.test(t))) return "insulto";
   for (const [c, re] of resto) if (re.test(t)) return c;
+  if (MEMORIA.test(t)) return "memoria";
   return null;
 }
 

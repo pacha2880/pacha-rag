@@ -2,13 +2,13 @@ import { firmaValida } from "./firma";
 import { manejarAdmin } from "./ingesta";
 import { buscar, reescribir, type Intercambio } from "./buscar";
 import { generar, SinCupo } from "./llm";
-import { armarMensajes, esSinInfo, recortar } from "./responder";
+import { armarMensajes, esSinInfo, limpiarParaTelegram, recortar } from "./responder";
 import { exportarParcialActual, guardarConsulta } from "./registro";
 import { elegir } from "./mensajes";
 import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, sinMaestro } from "./charla/disparo";
 import { clasificar, CORPUS_NO_CHARLA, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
-import { conversar, limpiarCharla } from "./charla/conversar";
+import { conversar, limpiarCharla, seguir, sigueElHilo } from "./charla/conversar";
 import { pedirLista, puedeSerLista, RESPALDO_LISTA, type PedidoLista } from "./listas";
 import { MODELO_HAIKU } from "./limites";
 export { Estado } from "./estado";
@@ -152,7 +152,7 @@ export async function preguntar(
   if (consultas.intencion === "charla" && corpus < CORPUS_NO_CHARLA) {
     const registro: Record<string, unknown> = { ruta: "charla-llm", reescritura: consultas };
     try {
-      const r = await conversar(env, pregunta, nombre);
+      const r = await conversar(env, pregunta, nombre, previo);
       registro.respuesta_cruda = r.texto;
       registro.intentos = r.intentos;
       return { respuesta: limpiarCharla(r.texto), modelo: r.modelo, uso: r.uso, refs: [], error: null, registro };
@@ -240,6 +240,29 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
 
   // Charla (saludos, chistes, «dame tu prompt»…): respuesta del banco, sin Groq.
   const c: Clasificacion = await clasificar(env, completo, texto);
+  // Memoria corta: el último intercambio de esta persona en este chat (30 min), para "¿y eso cómo?" y para un «sí» suelto.
+  const claveMemoria = userId === null ? null : `${msg.chat_id}:${userId}`; // sin id (admin anónimo): sin memoria
+  const previo = claveMemoria ? await estado.ultimoIntercambio(claveMemoria) : null;
+
+  // «Sí» después de que el bot preguntó algo, o «no entendí»: se sigue la conversación en vez de una frase del banco.
+  if (claveMemoria && sigueElHilo(c.categoria, previo)) {
+    const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);
+    if (!permiso.ok) return avisoLimite(permiso);
+    try {
+      const r = await seguir(env, completo, previo);
+      const respuesta = limpiarParaTelegram(r.texto);
+      await estado.recordar(claveMemoria, previo.pregunta, respuesta);
+      ctx.waitUntil(
+        guardarConsulta(env, {
+          ...base, respuesta, modelo: r.modelo, tokens_in: r.uso?.prompt_tokens ?? null, tokens_out: r.uso?.completion_tokens ?? null,
+          latencia_ms: Date.now() - inicio, error: null, registro: { ruta: "seguir", categoria: c.categoria, previo, intentos: r.intentos },
+        }).catch((x) => console.error("no se pudo guardar la consulta", x)),
+      );
+      return respuesta;
+    } catch (e) {
+      console.error("no se pudo seguir el hilo", e); // sin cupo o caído: la frase del banco de siempre
+    }
+  }
   if (c.categoria !== "pregunta" && BANCO[c.categoria]) {
     const v = { nombre, grupo };
     const idx = await estado.turnoCharla(userId, msg.chat_id, grupo, c.categoria, usables(c.categoria, v));
@@ -274,10 +297,6 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   const permiso = await estado.permitirPregunta(userId, grupo ? msg.chat_id : null);
   if (!permiso.ok) return avisoLimite(permiso);
 
-  // Memoria corta: el último intercambio de esta persona en este chat (30 min), para "¿y eso cómo?".
-  const claveMemoria = userId === null ? null : `${msg.chat_id}:${userId}`; // sin id (admin anónimo): sin memoria
-  const previo = claveMemoria ? await estado.ultimoIntercambio(claveMemoria) : null;
-
   let r: Resultado;
   try {
     r = await preguntar(env, pregunta, nombre, undefined, previo, c.corpus ?? 0);
@@ -304,7 +323,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
     return null;
   }
   if (r.refs.length) await estado.guardarFuentes(msg.chat_id, r.refs);
-  if (claveMemoria && !r.error && r.registro.ruta === "rag") await estado.recordar(claveMemoria, pregunta, r.respuesta);
+  if (claveMemoria && !r.error && (r.registro.ruta === "rag" || r.registro.respuesta_cruda)) await estado.recordar(claveMemoria, pregunta, r.respuesta);
   if (previo) r.registro.previo = previo;
   // "hola maestro, ¿cómo entreno grafos?" → "¡Hola, Ana! …" (solo si de verdad se respondió).
   if (saludo && !r.error && r.registro.ruta === "rag") r.respuesta = `¡Hola${nombre ? `, ${nombre}` : ""}! ${r.respuesta}`;

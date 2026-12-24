@@ -209,3 +209,33 @@ describe("POST /hook con pedidos de lista", () => {
 it("/ayuda muestra un ejemplo de listas que pasa el filtro", () => {
   for (const t of [AYUDA, AYUDA_GRUPO]) expect(t.split("\n").some((l) => /maestro, .*(azar|toca)/.test(l) && puedeSerLista(l, l))).toBe(true);
 });
+
+describe("un «sí» después de una pregunta del bot", () => {
+  const OFERTA = { pregunta: "¿cómo entreno grafos?", respuesta: "Empieza con BFS. ¿Quieres un plan de una semana?" };
+  const decir = (texto: string) =>
+    new Response(JSON.stringify({ id: "m", type: "message", role: "assistant", model: MODELO_HAIKU, content: [{ type: "text", text: texto }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 200, output_tokens: 40 } }), { headers: { "content-type": "application/json" } });
+  /** El router de charla ve todo como «confirmacion». */
+  const comoConfirmacion = (e: Env): Env =>
+    ({ ...e, AI: { run: async () => ({ data: [[0]] }) }, VECTORIZE_CHARLA: { query: async () => ({ matches: [1, 2, 3].map((n) => ({ id: `confirmacion~${n}`, score: 0.9 })) }) }, VECTORIZE: { query: async () => ({ matches: [{ id: "x", score: 0.1 }] }) } }) as unknown as Env;
+
+  it("sigue la conversación y recuerda lo nuevo", async () => {
+    const f = vi.spyOn(globalThis, "fetch").mockImplementation(async () => decir("Día 1: BFS en papel."));
+    const { e, estado, guardadas } = envFalso();
+    await estado.recordar(`${PERSONA}:${PERSONA}`, OFERTA.pregunta, OFERTA.respuesta);
+    expect(await enviar(comoConfirmacion(e), "maestro si")).toEqual({ texto: "Día 1: BFS en papel." });
+    expect(JSON.parse(String(f.mock.calls[0][1]?.body)).messages.at(-2)).toMatchObject({ role: "assistant" });
+    expect(guardadas[0].registro).toMatchObject({ ruta: "seguir", categoria: "confirmacion" });
+    expect(await estado.ultimoIntercambio(`${PERSONA}:${PERSONA}`)).toEqual({ pregunta: OFERTA.pregunta, respuesta: "Día 1: BFS en papel." });
+  });
+
+  it("sin nada previo, o con los modelos caídos, contesta el banco como antes", async () => {
+    const f = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("caído", { status: 500 }));
+    const a = envFalso();
+    expect((await enviar(comoConfirmacion(a.e), "maestro si")).texto).toBeTruthy();
+    expect(f).not.toHaveBeenCalled();
+    const b = envFalso();
+    await b.estado.recordar(`${PERSONA}:${PERSONA}`, OFERTA.pregunta, OFERTA.respuesta);
+    expect((await enviar(comoConfirmacion(b.e), "maestro si")).texto).toBeTruthy();
+    expect(b.guardadas[0].registro).toMatchObject({ ruta: "banco" });
+  });
+});

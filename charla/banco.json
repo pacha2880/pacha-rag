@@ -2215,6 +2215,15 @@
     "No tengo línea directa con Pacha. Escríbele tú, que responde."
    ],
    "ejemplos": []
+  },
+  "memoria": {
+   "respuestas": [
+    "Poca. En cada chat recuerdo nuestro último mensaje por unos 30 minutos, y lo del grupo no lo junto con lo del privado. Tu avance en la lista sí queda guardado: míralo con /progreso.",
+    "Memoria de pez: tu última pregunta y mi respuesta, media hora, y solo en ese chat. Lo del grupo y lo del privado van aparte. Lo que resuelves de tu lista sí se guarda, está en /progreso.",
+    "Recuerdo lo último que hablamos en este chat, unos 30 minutos. Después toca contarme de nuevo. Lo que no se borra es tu avance en la lista: /progreso.",
+    "A medias: sigo el hilo de tu última pregunta por media hora y no mezclo el grupo con el privado. Las preguntas quedan guardadas para mejorar el bot, pero yo no las releo al contestarte."
+   ],
+   "ejemplos": []
   }
  }
 }

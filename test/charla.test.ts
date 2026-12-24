@@ -172,3 +172,38 @@ describe("pendientes de la revisión del 10-dic", () => {
     expect(LOGISTICA.test("cuando es mejor entrenar, de dia o de noche?")).toBe(false);
   });
 });
+
+import { mensajesCharla, mensajesSeguir, sigueElHilo } from "../src/charla/conversar";
+
+describe("seguir el hilo", () => {
+  const con = (respuesta: string) => ({ pregunta: "¿cómo entreno grafos?", respuesta });
+  it("«sí» y «no» solo si el bot terminó preguntando; «no entendí», siempre que haya algo previo", () => {
+    for (const c of ["confirmacion", "negacion"]) {
+      expect(sigueElHilo(c, con("Empieza con BFS. ¿Quieres un plan de una semana?")), c).toBe(true);
+      expect(sigueElHilo(c, con("¿Armamos un plan? 😄")), c).toBe(true);
+      expect(sigueElHilo(c, con("¿Por qué grafos? Porque salen siempre. Empieza con BFS.")), c).toBe(false);
+      expect(sigueElHilo(c, null), c).toBe(false);
+    }
+    expect(sigueElHilo("no_entendi", con("Empieza con BFS."))).toBe(true);
+    expect(sigueElHilo("no_entendi", null)).toBe(false);
+    for (const c of ["crisis", "gracias", "pregunta"]) expect(sigueElHilo(c, con("¿Seguimos?")), c).toBe(false);
+  });
+  it("el modelo ve lo que él mismo había dicho", () => {
+    expect(mensajesSeguir("si", con("¿Quieres un plan?")).slice(1)).toEqual([
+      { role: "user", content: "¿cómo entreno grafos?" },
+      { role: "assistant", content: "¿Quieres un plan?" },
+      { role: "user", content: "si" },
+    ]);
+    expect(mensajesCharla("de qué plataforma es?", null, con("Prueba el 1850C."))[1].content).toContain("Prueba el 1850C.");
+    expect(mensajesCharla("hola")[1].content).toBe("hola");
+  });
+});
+
+describe("preguntas por su memoria", () => {
+  it("las contesta la categoría memoria, sin quedarse con otras preguntas", () => {
+    for (const t of ["tienes memoria de lo de sal de mi cabezaxd? recordaras lo que te escribo en el grupo o aca", "te acuerdas de mí?", "¿recuerdas lo que te dije ayer?", "te acuerdas de lo que hablamos?"])
+      expect(reglaFija(t), t).toBe("memoria");
+    for (const t of ["¿recuerdas qué dice el consejo 7?", "como me acuerdo de los algoritmos?", "cuanta memoria usa un segment tree?", "me dio memory limit, que hago", "te acuerdas de mi amigo dijkstra explicando grafos con código, dame el código completo"])
+      expect(reglaFija(t), t).not.toBe("memoria");
+  });
+});
