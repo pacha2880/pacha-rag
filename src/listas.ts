@@ -57,8 +57,8 @@ export const HERRAMIENTA: Anthropic.Tool = {
         type: "string",
         enum: ["siguiente", "azar", "progreso"],
         description:
-          "siguiente: CUÁL problema toca o falta ahora («¿qué problema le falta a…?», «¿qué hago hoy?»); " +
-          "azar: uno cualquiera, o uno de cierto rating; progreso: CUÁNTOS lleva o le faltan, cómo va",
+          "siguiente: CUÁL problema toca o falta ahora («¿qué problema le falta a…?», «¿qué hago hoy?»), y también «dame un problema» o «un problema para Ana», sin más detalles; " +
+          "azar: solo si dice al azar, random, cualquiera o sortea, o si pide un rating; progreso: CUÁNTOS lleva o le faltan, cómo va",
       },
       quien: {
         type: "string",

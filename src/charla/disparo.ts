@@ -128,6 +128,13 @@ export function reglaFija(t: string): string | null {
   return null;
 }
 
+// «Anímalos a entrenar», «felicita a Kevin», «saluda al grupo»: le piden que le diga algo a alguien.
+export const PIDE_MENSAJE =
+  /(?<![\p{L}])(?:an[ií]males(?=\s+a(?![\p{L}]))|an[ií]m[aá](?:le|l[ao]s?|nos)(?![\p{L}])|anímales(?![\p{L}])|(?:motiva|mot[ií]va|felicita|felic[ií]ta|saluda|sal[uú]da|reta|r[eé]ta)(?:les?|l[ao]s?|nos)(?![\p{L}])|(?:anima|motiva|felicita|saluda|reta)\s+al?(?![\p{L}]))/iu;
+// Le piden su opinión o que diga algo, aunque no pongan «?».
+export const PIDE_OPINION =
+  /(?<![\p{L}])(?:qu?[eé]? (?:piensas|opinas|crees|dices|te parece)|(?:dime|dinos|cu[eé]ntame|cu[eé]ntanos|sabes) (?:qu?[eé]?|qui[eé]n|cu[aá]l|c[oó]mo|si|algo|un[oa]?))(?![\p{L}])/iu;
+
 // Pide consejo: "¿cómo mejoro…?", "¿qué libro…?", "algún consejo". Junto con parecerse al corpus, manda al RAG.
 const B = String.raw`(?<![\p{L}])`;
 const E = String.raw`(?![\p{L}])`;

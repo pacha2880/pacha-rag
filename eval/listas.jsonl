@@ -181,3 +181,10 @@
 {"texto":"maestro el juez me dice wrong answer en el caso 2 del problema, por que sera","comando":null}
 {"texto":"maestro que hago hoy si estoy cansado","comando":null}
 {"texto":"maestro cual es el ranking de bolivia en la icpc","comando":null}
+{"texto":"maestro dame un problema para agustin","comando":"/siguiente Agustin"}
+{"texto":"maestro dame un problema para Jaime","comando":"/siguiente Jaime"}
+{"texto":"maestro dame un problema para Luis por favor","comando":"/siguiente Luis"}
+{"texto":"maestro dame un problema","comando":"/siguiente"}
+{"texto":"maestro pásame un ejercicio porfa","comando":"/siguiente"}
+{"texto":"maestro dame un problema de 1400 para Luis","comando":"/azar Luis 1400"}
+{"texto":"maestro dame un problema cualquiera","comando":"/azar"}

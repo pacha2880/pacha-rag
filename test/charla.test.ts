@@ -207,3 +207,18 @@ describe("preguntas por su memoria", () => {
       expect(reglaFija(t), t).not.toBe("memoria");
   });
 });
+
+import { PIDE_MENSAJE, PIDE_OPINION } from "../src/charla/disparo";
+
+describe("pedidos claros sin signo de pregunta", () => {
+  it("animar, felicitar o saludar a alguien", () => {
+    for (const t of ["mañana es navidad, animales a los chicos a entrenar", "anímalos a entrenar", "felicita a Kevin", "saluda al grupo", "motiva a los chicos porfa", "anímanos!", "felicítalo"])
+      expect(PIDE_MENSAJE.test(t), t).toBe(true);
+    for (const t of ["me gustan los animales", "que animal", "no me siento motivado", "hoy no tengo ánimo", "saludos a todos", "la reta de ayer estuvo buena", "eso me anima", "los animales entrenan más que ustedes"])
+      expect(PIDE_MENSAJE.test(t), t).toBe(false);
+  });
+  it("opiniones", () => {
+    for (const t of ["que piensas de Po el guerrero dragón", "dime que es más importante", "q opinas de esto", "sabes que ejercicios meterá el pacha"]) expect(PIDE_OPINION.test(t), t).toBe(true);
+    for (const t of ["No están jugando fornite quítale puntos a luis", "ustedes ya saben quién ganó ayer", "yo creo que sí ganamos"]) expect(PIDE_OPINION.test(t), t).toBe(false);
+  });
+});

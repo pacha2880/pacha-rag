@@ -239,3 +239,31 @@ describe("un «sí» después de una pregunta del bot", () => {
     expect(b.guardadas[0].registro).toMatchObject({ ruta: "banco" });
   });
 });
+
+describe("en el grupo ya no deja en visto un pedido claro", () => {
+  const decir = (texto: string) =>
+    Response.json({ id: "m", type: "message", role: "assistant", model: MODELO_HAIKU, content: [{ type: "text", text: texto }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 200, output_tokens: 40 } });
+  /** El RAG no encuentra nada; la charla sí contesta. */
+  const simularSinInfo = () =>
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_u, init) => decir(String(init?.body).includes("SIN_INFO") ? "SIN_INFO" : "¡Vamos, chicos!"));
+
+  it("«anímales a los chicos» se contesta sin pasar por el RAG", async () => {
+    const f = simularSinInfo();
+    const { e, guardadas } = envFalso();
+    expect(await enviar(e, "maestro mañana es navidad, animales a los chicos a entrenar", true)).toEqual({ texto: "¡Vamos, chicos!" });
+    expect(f).toHaveBeenCalledOnce();
+    expect(guardadas[0].registro).toMatchObject({ ruta: "charla-llm" });
+  });
+  it("una pregunta que el RAG no tiene se contesta como charla", async () => {
+    simularSinInfo();
+    const { e, guardadas } = envFalso();
+    expect(await enviar(e, "maestro que es mas importante el amor o la programación competitiva?", true)).toEqual({ texto: "¡Vamos, chicos!" });
+    expect(guardadas[0].registro).toMatchObject({ ruta: "charla-llm", derivado: "charla" });
+  });
+  it("sin pedido claro, silencio como siempre", async () => {
+    const f = simularSinInfo();
+    const { e } = envFalso();
+    expect(await enviar(e, "maestro, no están jugando fornite quítale puntos a luis", true)).toEqual({});
+    expect(f.mock.calls.filter((c) => !String(c[1]?.body).includes("SIN_INFO"))).toEqual([]); // no pasa a la charla
+  });
+});

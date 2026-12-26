@@ -5,7 +5,7 @@ import { generar, SinCupo } from "./llm";
 import { armarMensajes, esSinInfo, limpiarParaTelegram, recortar } from "./responder";
 import { exportarParcialActual, guardarConsulta } from "./registro";
 import { elegir } from "./mensajes";
-import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, sinMaestro } from "./charla/disparo";
+import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, PIDE_MENSAJE, PIDE_OPINION, sinMaestro } from "./charla/disparo";
 import { clasificar, CORPUS_NO_CHARLA, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
 import { conversar, limpiarCharla, seguir, sigueElHilo } from "./charla/conversar";
@@ -146,10 +146,13 @@ export async function preguntar(
   modelos?: readonly string[], // solo /admin/preguntar (evaluaciones): p. ej. 120b de Groq y luego el de Workers AI
   previo: Intercambio | null = null, // último intercambio (30 min) para entender preguntas de seguimiento
   corpus = 0, // parecido del mensaje con el corpus (router): alto = es tema del bot aunque suene a charla
+  soloCharla = false, // ya se sabe que no es para el RAG («anímalos a entrenar»)
 ): Promise<Resultado> {
-  const consultas = await reescribir(env, pregunta, previo);
+  const consultas: Awaited<ReturnType<typeof reescribir>> = soloCharla
+    ? { es: pregunta, en: pregunta, palabras: [], intencion: "charla", seguimiento: false }
+    : await reescribir(env, pregunta, previo);
   // Si el mensaje se parece mucho al corpus ("dime todo sobre Willmar Pimentel"), no es charla aunque lo parezca.
-  if (consultas.intencion === "charla" && corpus < CORPUS_NO_CHARLA) {
+  if (consultas.intencion === "charla" && (soloCharla || corpus < CORPUS_NO_CHARLA)) {
     const registro: Record<string, unknown> = { ruta: "charla-llm", reescritura: consultas };
     try {
       const r = await conversar(env, pregunta, nombre, previo);
@@ -289,7 +292,9 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
         registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, lista, ...extra },
       }).catch((x) => console.error("no se pudo guardar la consulta", x)),
     );
-  if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !PIDE_CONSEJO.test(completo) && !LOGISTICA.test(completo) && completo.split(/\s+/).length > 4) {
+  const pideMensaje = PIDE_MENSAJE.test(completo);
+  const pideAlgo = pideMensaje || PIDE_CONSEJO.test(completo) || PIDE_OPINION.test(completo);
+  if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !pideAlgo && !LOGISTICA.test(completo) && completo.split(/\s+/).length > 4) {
     guardarSilencio("grupo sin pedido claro");
     return null;
   }
@@ -299,7 +304,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
 
   let r: Resultado;
   try {
-    r = await preguntar(env, pregunta, nombre, undefined, previo, c.corpus ?? 0);
+    r = await preguntar(env, pregunta, nombre, undefined, previo, c.corpus ?? 0, pideMensaje);
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     ctx.waitUntil(
@@ -317,7 +322,16 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
     r.registro.sin_info = false;
     r.registro.derivado = "logistica_evento";
   }
-  // En el grupo no se anuncia "no está en mis apuntes": si el RAG no tiene nada, mejor no decir nada.
+  // Le preguntaron algo claro en el grupo y el RAG no lo tiene: contesta como charla en vez de dejar en visto.
+  if (grupo && r.registro.sin_info && (pideAlgo || /[?¿]/u.test(completo))) {
+    try {
+      const x = await conversar(env, pregunta, nombre, previo);
+      r = { ...r, respuesta: limpiarCharla(x.texto), modelo: x.modelo, uso: x.uso, refs: [], registro: { ...r.registro, ruta: "charla-llm", sin_info: false, derivado: "charla", respuesta_cruda: x.texto, intentos: x.intentos } };
+    } catch (e) {
+      console.error("no se pudo contestar como charla", e); // sin cupo: silencio, como antes
+    }
+  }
+  // Sin pregunta clara no se anuncia "no está en mis apuntes": mejor no decir nada.
   if (grupo && r.registro.sin_info) {
     guardarSilencio("grupo sin información", { reescritura: r.registro.reescritura, respuesta_cruda: r.registro.respuesta_cruda });
     return null;
