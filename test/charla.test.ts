@@ -222,3 +222,18 @@ describe("pedidos claros sin signo de pregunta", () => {
     for (const t of ["No están jugando fornite quítale puntos a luis", "ustedes ya saben quién ganó ayer", "yo creo que sí ganamos"]) expect(PIDE_OPINION.test(t), t).toBe(false);
   });
 });
+
+describe("saludos de fiestas", () => {
+  it("cada fiesta con lo suyo, también en el grupo", () => {
+    const casos: [string, string][] = [["feliz navidad maestro", "navidad"], ["Maestro, feliz navidad!! 🎄", "navidad"], ["feliz navidad para ti y tu familia maestro", "navidad"], ["felices fiestas maestro", "fiestas"], ["feliz año nuevo maestro", "ano_nuevo"], ["feliz 2027 maestro, feliz año", "ano_nuevo"]];
+    for (const [t, c] of casos) {
+      expect(hablaAlMaestro(t, true), t).toBe(true);
+      expect(reglaFija(sinMaestro(t)), t).toBe(c);
+      for (const grupo of [true, false]) expect(usables(c, { nombre: null, grupo }).length, c).toBeGreaterThan(3);
+    }
+  });
+  it("si además pide algo, gana el pedido", () => {
+    for (const t of ["feliz navidad, ¿cómo entreno grafos?", "feliz navidad, dame un problema", "deséale feliz navidad a los chicos", "mañana es navidad, animales a los chicos a entrenar", "este año nuevo quiero ser experto"])
+      expect(reglaFija(t), t).toBeNull();
+  });
+});

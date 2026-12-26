@@ -36,7 +36,7 @@ export function hablaAlMaestro(texto: string, grupo: boolean): boolean {
 
 /** ¿El mensaje le pide algo al bot? Pregunta, pedido de consejo, o algo corto (saludo, gracias, risa). */
 export function dirigidoAlBot(t: string): boolean {
-  return /[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || t.trim().split(/\s+/).length <= 4;
+  return /[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || saludoDeFiesta(t) !== null || t.trim().split(/\s+/).length <= 4;
 }
 
 /** "oye maestro, ¿qué estudio?" → "oye ¿qué estudio?". */
@@ -112,6 +112,18 @@ export const LOGISTICA = { test: (t: string) => PALABRA_LOGISTICA.test(t) && EVE
 const MEMORIA =
   /(?<![\p{L}])(?:(?:tienes|ten[eé]s|guardas) memoria|(?:recuerdas|record[aá]s|recordar[aá]s|te acuerdas|te acord[aá]s|te acordar[aá]s|te olvidas) (?:de )?(?:m[ií](?![\p{L}])|lo (?:que|de lo que) (?:te|hablamos|dije|escrib|pregunt)|(?:nuestra|esta|la) conversaci[oó]n|mis (?:mensajes|preguntas)))/iu;
 
+// «Feliz navidad, maestro»: solo si el mensaje es el saludo; con una pregunta o un pedido, gana lo que pide.
+const FIESTAS: [string, RegExp][] = [
+  ["navidad", /(?<![\p{L}])(?:feliz|fel[ií]s|linda|bonita|bendecida) (?:navidad|nochebuena|noche buena)(?![\p{L}])/iu],
+  ["ano_nuevo", /(?<![\p{L}])(?:feliz|fel[ií]s|pr[oó]spero|buen) a(?:ñ|n|ni)o(?: nuevo| \d{4})?(?![\p{L}])/iu],
+  ["fiestas", /(?<![\p{L}])felices (?:fiestas|pascuas)(?![\p{L}])/iu],
+];
+export function saludoDeFiesta(t: string): string | null {
+  if (/[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || PIDE_MENSAJE.test(t) || t.trim().split(/\s+/).length > 14) return null;
+  if (/(?<![\p{L}])(?:dame|p[aá]same|dime|dile|diles|des[eé]ale|escr[ií]be(?:me|le|les)?|manda(?:me|le|les)?)(?![\p{L}])/iu.test(t)) return null;
+  return FIESTAS.find(([, re]) => re.test(t))?.[0] ?? null;
+}
+
 export function reglaFija(t: string): string | null {
   if (DOBLE_SENTIDO.test(t) && !REGLAS[0][1].test(t)) return "doble_sentido";
   if (PEDIDO_PACHA.test(t)) return "pedido_pacha";
@@ -125,7 +137,7 @@ export function reglaFija(t: string): string | null {
   if (GROSERIA.test(t) && (t.trim().split(/\s+/).length === 1 || AL_BOT.test(t))) return "insulto";
   for (const [c, re] of resto) if (re.test(t)) return c;
   if (MEMORIA.test(t)) return "memoria";
-  return null;
+  return saludoDeFiesta(t);
 }
 
 // «Anímalos a entrenar», «felicita a Kevin», «saluda al grupo»: le piden que le diga algo a alguien.

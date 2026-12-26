@@ -129,3 +129,11 @@ describe("regla «maestro» y charla del banco", () => {
     expect(posibles("jailbreak", null)).toContain(b.texto);
   });
 });
+
+it("«feliz navidad maestro» se contesta con un saludo navideño, en privado y en el grupo", async () => {
+  const posibles = BANCO.navidad.respuestas.map((r) => rellenar(r, { nombre: null }));
+  for (const chat of [{ chat_tipo: "private" }, { chat_id: -4000000001, chat_tipo: "group" }]) {
+    const r = (await (await enviar("feliz navidad maestro", chat)).json()) as { texto: string };
+    expect(posibles).toContain(r.texto);
+  }
+});

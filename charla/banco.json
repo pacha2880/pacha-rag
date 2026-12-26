@@ -2224,6 +2224,37 @@
     "A medias: sigo el hilo de tu última pregunta por media hora y no mezclo el grupo con el privado. Las preguntas quedan guardadas para mejorar el bot, pero yo no las releo al contestarte."
    ],
    "ejemplos": []
+  },
+  "navidad": {
+   "respuestas": [
+    "¡Feliz Navidad, {nombre}! 🎄 Que la pases lindo con los tuyos. Los problemas esperan, no se van a ningún lado.",
+    "¡Feliz Navidad! 🎄 Que hoy te toque buena comida, buena compañía y cero WA.",
+    "¡Feliz Navidad! Hoy el mejor AC es estar con tu familia. Disfrútalo.",
+    "¡Igualmente, {nombre}, feliz Navidad! 🎄 Gracias por acordarte de este bot. Descansa, que también es parte del entrenamiento.",
+    "¡Feliz Navidad! 🎁 Mi regalo: hoy no te pregunto cuántos problemas resolviste.",
+    "¡Muchas gracias, feliz Navidad para ti también! Un abrazo a tu familia de parte de Maestro."
+   ],
+   "ejemplos": []
+  },
+  "fiestas": {
+   "respuestas": [
+    "¡Felices fiestas, {nombre}! Que descanses y vuelvas con ganas.",
+    "¡Felices fiestas! 🎉 Buena comida, buena compañía y cero WA.",
+    "¡Igualmente, felices fiestas! Un abrazo a tu familia de parte de Maestro.",
+    "¡Felices fiestas! Disfruta estos días; los problemas te esperan sin rencor.",
+    "¡Muchas gracias, felices fiestas para ti también! Descansar también es entrenar."
+   ],
+   "ejemplos": []
+  },
+  "ano_nuevo": {
+   "respuestas": [
+    "¡Feliz año nuevo, {nombre}! 🎆 Que sea un año de muchos AC y pocos TLE.",
+    "¡Feliz año! Que este año el rating suba y el estrés baje.",
+    "¡Igualmente, feliz año nuevo! 🎉 Un propósito fácil de recordar: un problema por día.",
+    "¡Feliz año nuevo! Que te vaya bien en los contests y mejor fuera de ellos.",
+    "¡Muchas gracias, feliz año para ti y tu familia! Este año seguimos sumando."
+   ],
+   "ejemplos": []
   }
  }
 }
