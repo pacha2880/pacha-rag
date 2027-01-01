@@ -5,6 +5,7 @@ import type { Env } from "./index";
 import {
   CADENA,
   MAX_TOKENS_RESPUESTA,
+  MAX_TOKENS_RESPUESTA_HAIKU,
   MODELO_WORKERS_AI,
   NEURONS_POR_TOKEN_IN,
   NEURONS_POR_TOKEN_OUT,
@@ -13,7 +14,8 @@ import {
 
 export type Mensaje = { role: "system" | "user" | "assistant"; content: string };
 export type Uso = { prompt_tokens: number; completion_tokens: number; total_tokens: number };
-export type Intento = { modelo: string; resultado: string };
+/** `texto_cortado`: lo que Claude alcanzó a escribir en un intento descartado (queda en el registro). */
+export type Intento = { modelo: string; resultado: string; texto_cortado?: string };
 export type RespuestaLLM = { texto: string; modelo: string; uso?: Uso; intentos: Intento[] };
 
 /** Ningún modelo tuvo cupo: `hastaMs` es cuándo vuelve a haber. */
@@ -64,6 +66,7 @@ class SinTerminar extends Error {
   constructor(
     public motivo: string,
     public uso?: Uso,
+    public texto = "",
   ) {
     super(motivo);
   }
@@ -91,7 +94,7 @@ async function llamarAnthropic(env: Env, modelo: string, mensajes: Mensaje[], ma
     };
     const texto = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     // Cortada por max_tokens o rechazada: no sirve, pero se cobró → se ajusta el cupo y se pasa al siguiente.
-    if (r.stop_reason === "max_tokens" || r.stop_reason === "refusal") throw new SinTerminar(`stop_reason ${r.stop_reason}`, uso);
+    if (r.stop_reason === "max_tokens" || r.stop_reason === "refusal") throw new SinTerminar(`stop_reason ${r.stop_reason}`, uso, texto);
     return { texto, uso, stop_reason: r.stop_reason };
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) {
@@ -131,7 +134,6 @@ export async function generar(
   opts: { modelos?: readonly string[]; max_tokens?: number; json?: boolean; claude?: OpcionesClaude } = {},
 ): Promise<RespuestaLLM> {
   const modelos = opts.modelos ?? CADENA;
-  const max_tokens = opts.max_tokens ?? MAX_TOKENS_RESPUESTA;
   const entrada = estimarTokens(mensajes.map((m) => m.content).join("\n"));
   const est = estado(env);
   const intentos: Intento[] = [];
@@ -140,6 +142,7 @@ export async function generar(
   for (const modelo of modelos) {
     const esWAI = modelo === MODELO_WORKERS_AI;
     const esClaude = modelo.startsWith("claude-");
+    const max_tokens = opts.max_tokens ?? (esClaude ? MAX_TOKENS_RESPUESTA_HAIKU : MAX_TOKENS_RESPUESTA);
     if (esClaude && !env.ANTHROPIC_API_KEY) {
       // Sin key (tests, entorno local): Claude no participa y la cadena sigue como antes.
       continue;
@@ -175,7 +178,7 @@ export async function generar(
       } else if (e instanceof SinTerminar) {
         // Claude cortó (max_tokens) o rechazó: se cobró, se ajusta el cupo y se prueba el siguiente.
         if (e.uso) await est.ajustar(reserva.id, e.uso.total_tokens, 0);
-        intentos.push({ modelo, resultado: e.motivo });
+        intentos.push({ modelo, resultado: e.motivo, ...(e.texto ? { texto_cortado: e.texto } : {}) });
       } else {
         // Anthropic rechazó el pedido con un 4xx (p. ej. un parámetro inválido): no consumió, se libera la reserva.
         // Cualquier otro error (red, 5xx) deja la estimación reservada (pudo haber consumido) y seguimos.

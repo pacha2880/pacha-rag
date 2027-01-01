@@ -42,7 +42,9 @@ export const MODELO_REESCRITURA = "openai/gpt-oss-20b";
 /** Charla abierta (cuando el banco no alcanza): Haiku y, si no hay cupo, el 20b. */
 export const MODELOS_CHARLA: readonly string[] = [MODELO_HAIKU, MODELO_REESCRITURA];
 
-export const MAX_TOKENS_RESPUESTA = 450; // respuestas de 60-180 palabras (~350 tokens) + razonamiento corto
+export const MAX_TOKENS_RESPUESTA = 450; // Groq y Workers AI: respuesta corta + razonamiento corto
+// Haiku: margen para no pagar una respuesta y botarla (1-ene: con 450 se cortaban 4 de 18; la más larga usó 534).
+export const MAX_TOKENS_RESPUESTA_HAIKU = 600;
 export const MAX_TOKENS_REESCRITURA = 300;
 
 // Cupo por persona.

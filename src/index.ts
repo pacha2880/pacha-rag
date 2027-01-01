@@ -162,6 +162,7 @@ export async function preguntar(
     } catch (e) {
       // Sin cupo o error: una respuesta del banco para temas fuera de lo nuestro.
       registro.error_charla = e instanceof Error ? e.message : String(e);
+      if (e instanceof SinCupo) registro.intentos = e.intentos;
       const rs = BANCO.fuera_de_tema.respuestas;
       return { respuesta: rellenar(rs[Math.floor(Math.random() * rs.length)], { nombre }), modelo: "banco:fuera_de_tema", refs: [], error: null, registro };
     }

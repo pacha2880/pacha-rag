@@ -71,6 +71,26 @@ describe("cadena de modelos", () => {
   });
 });
 
+describe("Claude cortado", () => {
+  const claude = (texto: string, stop_reason: string) =>
+    new Response(
+      JSON.stringify({ id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: texto }], stop_reason, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 600 } }),
+      { headers: { "content-type": "application/json" } },
+    );
+
+  it("Haiku tiene 600 tokens, Groq sigue en 450 y el texto cortado queda en los intentos", async () => {
+    const limites: number[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      limites.push(JSON.parse(String(init?.body)).max_tokens);
+      return String(url).includes("anthropic") ? claude("Lo primero es", "max_tokens") : respuestaGroq("desde Groq");
+    });
+    const r = await generar({ ...envFalso(), ANTHROPIC_API_KEY: "test" }, MENSAJES);
+    expect(r.texto).toBe("desde Groq");
+    expect(limites).toEqual([600, 450]);
+    expect(r.intentos[0]).toEqual({ modelo: "claude-haiku-5-5", resultado: "stop_reason max_tokens", texto_cortado: "Lo primero es" });
+  });
+});
+
 describe("dentroDe", () => {
   const t0 = Date.UTC(2026, 11, 1, 14, 0);
   const seg = (n: number) => t0 + n * 1000;

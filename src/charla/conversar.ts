@@ -5,7 +5,7 @@
 import type { Intercambio } from "../buscar";
 import type { Env } from "../index";
 import { generar, type Mensaje, type RespuestaLLM } from "../llm";
-import { MAX_TOKENS_CHARLA, MAX_TOKENS_RESPUESTA, MODELOS_CHARLA } from "../limites";
+import { MAX_TOKENS_CHARLA, MODELOS_CHARLA } from "../limites";
 import { limpiarParaTelegram } from "../responder";
 
 export const PERSONA = `Eres «Maestro», el bot coach de programación competitiva de Pacha (entrenador del equipo ICPC de la UMSS, Bolivia).
@@ -65,7 +65,7 @@ La persona contesta a tu último mensaje. Continúa esa conversación:
 ];
 
 export const seguir = (env: Env, texto: string, previo: Intercambio) =>
-  generar(env, mensajesSeguir(texto, previo), { modelos: MODELOS_CHARLA, max_tokens: MAX_TOKENS_RESPUESTA });
+  generar(env, mensajesSeguir(texto, previo), { modelos: MODELOS_CHARLA });
 
 /** Mensajes de la charla (también los usa la medición de modelos). */
 export function mensajesCharla(texto: string, nombre: string | null = null, previo: Intercambio | null = null): Mensaje[] {

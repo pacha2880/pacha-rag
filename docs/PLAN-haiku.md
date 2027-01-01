@@ -60,3 +60,10 @@ En la charla, el 20b metió «off-by-one» o 🚀 en 2 de 8 respuestas; Haiku, e
 - **Tope por minuto de Haiku:** 20 000 tokens y 30 pedidos, en vez de 4 000 tokens. Los topes por hora y por día no cambian, así que el gasto máximo sigue en unos $1 al mes.
 
 **Archivos:** `scripts/medir-modelos.mjs` y `scripts/pares-juez.mjs`. Los resultados quedan solo en local, en `revisiones/mediciones/2026-12-10_haiku/`, porque tienen mensajes de personas.
+
+## 1-ene-2027: respuestas más cortas y sin cortes (prompt p13)
+
+- Con 450 tokens se cortaban 4 de 18 respuestas de prueba (la más larga usó 534). El límite de Haiku sube a 600; Groq y Workers AI siguen en 450. El texto de un intento cortado queda en `registro.intentos[].texto_cortado`.
+- Bajar el máximo de 180 a 120 palabras solo en el prompt de sistema casi no acortó. Repetirlo al final, junto a la pregunta, sí.
+- Prohibir la palabra «fuentes» la empeoró (12 de 24 respuestas, contra 6 de 24 en p12). Funcionó quitarla del prompt: el bloque ahora se llama «LO QUE SABES» y cada texto trae «DE:».
+- Resultado en 8 preguntas × 3: mediana de 163 a 127 palabras, máximo de 220 a 156, tokens máximos de 539 a 348, «fuentes» en 1 de 24.
