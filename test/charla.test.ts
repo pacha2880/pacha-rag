@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { hablaAlMaestro, normalizar, PIDE_CONSEJO, reglaFija, sinMaestro } from "../src/charla/disparo";
-import { decidir, puntajesPorCategoria, UMBRAL } from "../src/charla/router";
+import { esParaOtro, hablaAlMaestro, muletillaAlFinal, normalizar, PIDE_CONSEJO, reglaFija, sinMaestro } from "../src/charla/disparo";
+import { decidir, fraseDudosa, puntajesPorCategoria, UMBRAL } from "../src/charla/router";
 import { BANCO, diasSansi, nombreSeguro, rellenar, usables } from "../src/charla/banco";
 import { NO_REPETIR } from "../src/limites";
 
@@ -235,5 +235,27 @@ describe("saludos de fiestas", () => {
   it("si además pide algo, gana el pedido", () => {
     for (const t of ["feliz navidad, ¿cómo entreno grafos?", "feliz navidad, dame un problema", "deséale feliz navidad a los chicos", "mañana es navidad, animales a los chicos a entrenar", "este año nuevo quiero ser experto"])
       expect(reglaFija(t), t).toBeNull();
+  });
+});
+
+describe("revisión del 1-ene: «maestro» entre amigos y frases dudosas", () => {
+  it("«maestro» al final sin pedir nada es muletilla", () => {
+    for (const t of ["Que haya premios maestro", "ya fue maestro 😂", "asi nomas, maestro!"]) expect(muletillaAlFinal(t), t).toBe(true);
+    for (const t of ["¿qué opinas, maestro?", "Maestro, cuenta hasta 5", "maestro", "algun consejo para la sansi maestro"]) expect(muletillaAlFinal(t), t).toBe(false);
+  });
+  it("al responderle a otra persona, solo cuenta si llama al bot y le pide algo", () => {
+    for (const t of ["Maestro?", "de qué plataforma es maestro?", "gracias maestro", "Maestro crack"]) expect(esParaOtro(t), t).toBe(true);
+    for (const t of ["Maestro, ¿qué opinas de esto?", "maestro como entreno grafos", "Maestro anima a Luis a entrenar"]) expect(esParaOtro(t), t).toBe(false);
+  });
+  it("la frase fija con poco parecido es dudosa, salvo en temas delicados", () => {
+    const c = (categoria: string, x: number, por: "router" | "fija" = "router") => ({ categoria, por, puntajes: { [categoria]: x } });
+    expect(fraseDudosa(c("despedida", 0.528))).toBe(true);
+    expect(fraseDudosa(c("saludo", 0.9))).toBe(false);
+    expect(fraseDudosa(c("crisis", 0.5))).toBe(false);
+    expect(fraseDudosa(c("resolver_por_mi", 0, "fija"))).toBe(false);
+  });
+  it("«dile a Waldo que entrene» es un mensaje, no una pregunta para los libros", () => {
+    for (const t of ["le puedes decir al waldo que entrene?", "dile a Ana que practique", "puedes decirles a los chicos que entren"]) expect(PIDE_MENSAJE.test(t), t).toBe(true);
+    for (const t of ["¿me puedes decir a qué hora es?", "¿qué dices de los grafos?"]) expect(PIDE_MENSAJE.test(t), t).toBe(false);
   });
 });

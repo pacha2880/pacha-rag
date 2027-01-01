@@ -39,6 +39,19 @@ export function dirigidoAlBot(t: string): boolean {
   return /[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || saludoDeFiesta(t) !== null || t.trim().split(/\s+/).length <= 4;
 }
 
+const pideAlgo = (t: string) => /[?¿]/u.test(t) || PIDE_CONSEJO.test(t) || PIDE_MENSAJE.test(t) || PIDE_OPINION.test(t);
+
+/** «Que haya premios maestro»: la palabra va al final y no pide nada. Entre amigos es muletilla (caso real, 28-dic). */
+export const muletillaAlFinal = (t: string) =>
+  new RegExp(String.raw`[\p{L}\p{N}][^\p{L}\p{N}]*${PAL}[^\p{L}\p{N}]*$`, "iu").test(t) && !pideAlgo(t);
+
+/**
+ * Responden al mensaje de otra persona: «maestro» casi siempre es esa persona («Maestro?», 23-dic).
+ * Solo es para el bot si empieza llamándolo y pide algo: «Maestro, ¿qué opinas de esto?».
+ */
+export const esParaOtro = (t: string) =>
+  !(new RegExp(String.raw`^[^\p{L}\p{N}]*${PAL}`, "iu").test(t) && pideAlgo(t) && sinMaestro(t).split(/\s+/).length >= 3);
+
 /** "oye maestro, ¿qué estudio?" → "oye ¿qué estudio?". */
 export function sinMaestro(texto: string): string {
   return texto
@@ -142,7 +155,7 @@ export function reglaFija(t: string): string | null {
 
 // «Anímalos a entrenar», «felicita a Kevin», «saluda al grupo»: le piden que le diga algo a alguien.
 export const PIDE_MENSAJE =
-  /(?<![\p{L}])(?:an[ií]males(?=\s+a(?![\p{L}]))|an[ií]m[aá](?:le|l[ao]s?|nos)(?![\p{L}])|anímales(?![\p{L}])|(?:motiva|mot[ií]va|felicita|felic[ií]ta|saluda|sal[uú]da|reta|r[eé]ta)(?:les?|l[ao]s?|nos)(?![\p{L}])|(?:anima|motiva|felicita|saluda|reta)\s+al?(?![\p{L}]))/iu;
+  /(?<![\p{L}])(?:an[ií]males(?=\s+a(?![\p{L}]))|an[ií]m[aá](?:le|l[ao]s?|nos)(?![\p{L}])|anímales(?![\p{L}])|(?:motiva|mot[ií]va|felicita|felic[ií]ta|saluda|sal[uú]da|reta|r[eé]ta)(?:les?|l[ao]s?|nos)(?![\p{L}])|(?:anima|motiva|felicita|saluda|reta)\s+al?(?![\p{L}])|(?:dile|diles|decile|deciles)\s+(?:al?|que)(?![\p{L}])|(?:les? (?:puedes|podr[ií]as) decir|(?:puedes|podr[ií]as) decirles?)\s+al?(?![\p{L}]))/iu;
 // Le piden su opinión o que diga algo, aunque no pongan «?».
 export const PIDE_OPINION =
   /(?<![\p{L}])(?:qu?[eé]? (?:piensas|opinas|crees|dices|te parece)|(?:dime|dinos|cu[eé]ntame|cu[eé]ntanos|sabes) (?:qu?[eé]?|qui[eé]n|cu[aá]l|c[oó]mo|si|algo|un[oa]?))(?![\p{L}])/iu;

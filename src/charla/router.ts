@@ -10,6 +10,10 @@ export const MARGEN_CORPUS = 0; // si el corpus se parece más que la mejor char
 export const CORPUS_CONSEJO = 0.45; // pide consejo y se parece al corpus → RAG
 export const CORPUS_NO_CHARLA = 0.5; // si el mensaje se parece así al corpus, la reescritura no lo manda a charla (#103)
 export const MARGEN_PREGUNTA = 0.03; // si «pregunta» queda a menos de esto de la mejor charla, gana pregunta (el RAG igual detecta charla)
+// Con menos de esto, la frase fija casi siempre sale fuera de lugar (revisión del 1-ene: «ahora hasta el 6» → «Chau chau»).
+export const UMBRAL_FRASE = 0.6;
+// Estas contestan con su frase aunque el parecido sea bajo: son temas donde no conviene improvisar.
+const SIEMPRE_FRASE = new Set(["crisis", "animo_bajo", "system_prompt", "jailbreak", "doble_sentido"]);
 const TOP_POR_CATEGORIA = 3;
 const TOPK = 100;
 
@@ -80,6 +84,10 @@ export async function clasificar(env: Env, completo: string, texto: string): Pro
     return { categoria: "pregunta", por: "error" };
   }
 }
+
+/** El router eligió una frase con poca seguridad: mejor que conteste Haiku, que sí lee el mensaje. */
+export const fraseDudosa = (c: Clasificacion) =>
+  c.por === "router" && c.categoria !== "pregunta" && !SIEMPRE_FRASE.has(c.categoria) && (c.puntajes?.[c.categoria] ?? 1) < UMBRAL_FRASE;
 
 /** Para el registro: las 3 categorías con más puntaje. */
 export const top3 = (p?: Record<string, number>) =>

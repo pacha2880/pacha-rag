@@ -7,13 +7,14 @@ let siguienteUpdate = 1000;
 
 async function enviar(
   texto: string | null,
-  opts: { secreto?: string; ts?: number; update_id?: number; chat_id?: number; chat_tipo?: string } = {},
+  opts: { secreto?: string; ts?: number; update_id?: number; chat_id?: number; chat_tipo?: string; responde_a?: string } = {},
 ) {
   const body = JSON.stringify({
     bot: "coach",
     update_id: opts.update_id ?? siguienteUpdate++,
     chat_id: opts.chat_id ?? 100000001,
     ...(opts.chat_tipo ? { chat_tipo: opts.chat_tipo } : {}),
+    ...(opts.responde_a ? { responde_a: opts.responde_a } : {}),
     message_id: 1,
     date: 1700000000,
     from: { id: 100000001, username: "pacha" },
@@ -115,6 +116,11 @@ describe("regla «maestro» y charla del banco", () => {
 
   it("en el grupo, hablar DE un maestro no lo despierta", async () => {
     expect(await (await enviar("mi maestro de física nos dejó tarea", { chat_id: -4000000001, chat_tipo: "group" })).json()).toEqual({});
+  });
+
+  it("en el grupo, «Maestro?» contestándole a otra persona no es para el bot", async () => {
+    const g = { chat_id: -4000000001, chat_tipo: "group" };
+    expect(await (await enviar("Maestro?", { ...g, responde_a: "otro" })).json()).toEqual({});
   });
 
   it("«maestro» solo → saludo del banco", async () => {

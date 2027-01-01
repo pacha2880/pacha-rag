@@ -18,7 +18,7 @@ export const PARECE_LISTA = new RegExp(
       "(?:c[oó]mo|qui[eé]n|en qu[eé]) (?:va|van|voy|vamos|andan?|ando)",
       "(?:qu?|qu[eé]) (?:hago|hacemos|resuelvo|resolvemos|hay|tengo)(?: para)? (?:hoy|ahora)",
       "(?:qu?|qu[eé]) (?:me |nos |le |les )?sigue",
-      "tienen? (?:qu?|que) (?:hacer|resolver)",
+      "(?:tienen?|tengo|tenemos) (?:qu?|que) (?:hacer|resolver)",
       "cu[aá]nt[oa]s? (?:llev[oa]n?|llevamos|hizo|hice|va|van|voy)",
       // «dame uno», «pásame otro», «tírame uno de 1700»: sin decir «problema».
       "(?:da|d[aá]|pasa|p[aá]sa|tira|t[ií]ra|manda|m[aá]nda|pon|suelta|su[eé]lta)(?:me|nos) (?:un[oa]?|otr[oa])",

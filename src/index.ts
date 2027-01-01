@@ -5,8 +5,8 @@ import { generar, SinCupo } from "./llm";
 import { armarMensajes, esSinInfo, limpiarParaTelegram, recortar } from "./responder";
 import { exportarParcialActual, guardarConsulta } from "./registro";
 import { elegir } from "./mensajes";
-import { hablaAlMaestro, LOGISTICA, normalizar, PIDE_CONSEJO, PIDE_MENSAJE, PIDE_OPINION, sinMaestro } from "./charla/disparo";
-import { clasificar, CORPUS_NO_CHARLA, top3, type Clasificacion } from "./charla/router";
+import { esParaOtro, hablaAlMaestro, LOGISTICA, muletillaAlFinal, normalizar, PIDE_CONSEJO, PIDE_MENSAJE, PIDE_OPINION, sinMaestro } from "./charla/disparo";
+import { clasificar, CORPUS_NO_CHARLA, fraseDudosa, top3, type Clasificacion } from "./charla/router";
 import { BANCO, nombreSeguro, rellenar, usables } from "./charla/banco";
 import { conversar, limpiarCharla, seguir, sigueElHilo } from "./charla/conversar";
 import { pedirLista, puedeSerLista, RESPALDO_LISTA, type PedidoLista } from "./listas";
@@ -40,6 +40,8 @@ export type Entrante = {
   texto: string | null;
   /** hub v0.2: "private" | "group" | "supergroup". Si falta, se deduce del chat_id (negativo = grupo). */
   chat_tipo?: string;
+  /** hub (1-ene): a quién responde el mensaje, si es una respuesta. */
+  responde_a?: "bot" | "otro";
   /** hub v0.2: nombre de pila de quien escribe. */
   nombre?: string | null;
 };
@@ -224,9 +226,23 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   const inicio = Date.now();
   const base = { chat_id: msg.chat_id, user_id: userId, username: msg.from?.username ?? null, pregunta: completo || t };
 
+  let c: Clasificacion | undefined;
+  let lista: PedidoLista | undefined;
+  const guardarSilencio = (motivo: string, extra: Record<string, unknown> = {}) =>
+    ctx.waitUntil(
+      guardarConsulta(env, {
+        ...base, respuesta: null, modelo: "silencio", tokens_in: null, tokens_out: null,
+        latencia_ms: Date.now() - inicio, error: null,
+        registro: { ruta: "silencio", motivo, categoria: c?.categoria, por: c?.por, puntajes: top3(c?.puntajes), corpus: c?.corpus, lista, ...extra },
+      }).catch((x) => console.error("no se pudo guardar la consulta", x)),
+    );
+  if (grupo && msg.responde_a === "otro" && esParaOtro(t)) {
+    guardarSilencio("le responde a otra persona");
+    return null;
+  }
+
   // «Maestro, dame el siguiente»: pedido sobre las listas. Va antes de clasificar porque el router de charla (o el
   // silencio del grupo) se lo quedaría. Si Haiku no elige la herramienta, el mensaje sigue como siempre.
-  let lista: PedidoLista | undefined;
   if (puedeSerLista(completo, texto) && (await estado.quedaTurno(userId, grupo ? msg.chat_id : null))) {
     lista = await pedirLista(env, texto);
     if (lista.comando) {
@@ -243,7 +259,7 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
   }
 
   // Charla (saludos, chistes, «dame tu prompt»…): respuesta del banco, sin Groq.
-  const c: Clasificacion = await clasificar(env, completo, texto);
+  c = await clasificar(env, completo, texto);
   // Memoria corta: el último intercambio de esta persona en este chat (30 min), para "¿y eso cómo?" y para un «sí» suelto.
   const claveMemoria = userId === null ? null : `${msg.chat_id}:${userId}`; // sin id (admin anónimo): sin memoria
   const previo = claveMemoria ? await estado.ultimoIntercambio(claveMemoria) : null;
@@ -267,11 +283,38 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
       console.error("no se pudo seguir el hilo", e); // sin cupo o caído: la frase del banco de siempre
     }
   }
+  // «Maestro?» sin conversación previa es un llamado, no un «no entendí».
+  if (!previo && c.categoria === "no_entendi" && !/[\p{L}\p{N}]/u.test(completo)) c = { ...c, categoria: "saludo" };
+  const dudosa = fraseDudosa(c);
+  if (grupo && (dudosa || c.por === "umbral") && muletillaAlFinal(t)) {
+    guardarSilencio("«maestro» de muletilla");
+    return null;
+  }
+  // La frase fija no encaja bien: contesta Haiku. Sin cupo o con error, queda la frase.
+  if (dudosa && (await estado.permitirPregunta(userId, grupo ? msg.chat_id : null)).ok) {
+    try {
+      const r = await conversar(env, completo, nombre, previo);
+      const respuesta = limpiarCharla(r.texto);
+      if (claveMemoria) await estado.recordar(claveMemoria, completo, respuesta);
+      ctx.waitUntil(
+        guardarConsulta(env, {
+          ...base, respuesta, modelo: r.modelo, tokens_in: r.uso?.prompt_tokens ?? null, tokens_out: r.uso?.completion_tokens ?? null,
+          latencia_ms: Date.now() - inicio, error: null,
+          registro: { ruta: "charla-llm", derivado: "frase dudosa", categoria: c.categoria, puntajes: top3(c.puntajes), corpus: c.corpus, previo, lista, respuesta_cruda: r.texto, intentos: r.intentos },
+        }).catch((x) => console.error("no se pudo guardar la consulta", x)),
+      );
+      return respuesta;
+    } catch (e) {
+      console.error("no se pudo contestar como charla", e);
+    }
+  }
   if (c.categoria !== "pregunta" && BANCO[c.categoria]) {
     const v = { nombre, grupo };
     const idx = await estado.turnoCharla(userId, msg.chat_id, grupo, c.categoria, usables(c.categoria, v));
     if (idx === null) return null; // tope de charla: silencio
     const respuesta = rellenar(BANCO[c.categoria].respuestas[idx], v);
+    // Si la frase pregunta algo, se recuerda: lo que conteste la persona sigue desde ahí.
+    if (claveMemoria && /\?/.test(respuesta)) await estado.recordar(claveMemoria, completo || t, respuesta);
     ctx.waitUntil(
       guardarConsulta(env, {
         ...base, respuesta, modelo: `banco:${c.categoria}`, tokens_in: null, tokens_out: null,
@@ -285,14 +328,6 @@ async function contestar(msg: Entrante, env: Env, ctx: ExecutionContext): Promis
 
   // En el grupo, ante la duda, silencio: si nada de la charla se parece, no hay pregunta ni pedido de consejo
   // y no es un mensaje corto, seguramente es conversación entre personas (no se gasta Groq).
-  const guardarSilencio = (motivo: string, extra: Record<string, unknown> = {}) =>
-    ctx.waitUntil(
-      guardarConsulta(env, {
-        ...base, respuesta: null, modelo: "silencio", tokens_in: null, tokens_out: null,
-        latencia_ms: Date.now() - inicio, error: null,
-        registro: { ruta: "silencio", motivo, categoria: c.categoria, por: c.por, puntajes: top3(c.puntajes), corpus: c.corpus, lista, ...extra },
-      }).catch((x) => console.error("no se pudo guardar la consulta", x)),
-    );
   const pideMensaje = PIDE_MENSAJE.test(completo);
   const pideAlgo = pideMensaje || PIDE_CONSEJO.test(completo) || PIDE_OPINION.test(completo);
   if (grupo && c.por === "umbral" && !/[?¿]/u.test(completo) && !pideAlgo && !LOGISTICA.test(completo) && completo.split(/\s+/).length > 4) {
