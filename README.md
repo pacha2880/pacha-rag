@@ -14,7 +14,7 @@ npx wrangler deploy
 
 Secrets (`npx wrangler secret put …`): `HUB_HMAC_SECRET` (el secreto HMAC del cliente pacha-rag en el hub), `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `ADMIN_TOKEN` (para `/admin/*` y los scripts) y `DUENO_TELEGRAM_ID` (user id de Telegram del dueño, sin cupo por persona).
 
-Los scripts (`ingest`, `evaluar`, `exportar`, `charla`) leen de `.dev.vars` `ADMIN_TOKEN` y `PACHA_RAG_URL` (`https://pacha-rag.<tu-subdominio>.workers.dev`).
+Los scripts (`ingest`, `evaluar`, `exportar`, `charla`) leen de `.dev.vars` `ADMIN_TOKEN` y `PACHA_RAG_URL` (`https://pacha-rag.<tu-subdominio>.workers.dev`). `npm run evaluar` califica las respuestas del bot con un juez automático y las compara con la línea base; también usa `ANTHROPIC_API_KEY` (ver [`eval/README.md`](eval/README.md)).
 
 La tesis, la encuesta, los artículos y los chunks generados no están en el repo (ver `corpus/README.md`). `scripts/chunk.mjs` los necesita y se detiene si faltan; así `scripts/ingest.mjs`, que borra del índice lo que ya no está en local, nunca corre con un corpus incompleto.
 

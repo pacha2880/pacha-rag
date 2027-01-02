@@ -10,6 +10,7 @@
     "typecheck": "tsc",
     "chunk": "node scripts/chunk.mjs",
     "ingest": "node scripts/ingest.mjs",
+    "evaluar": "node scripts/evaluar.mjs",
     "exportar": "node scripts/exportar.mjs"
   },
   "devDependencies": {
